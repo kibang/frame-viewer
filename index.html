@@ -133,7 +133,7 @@
       padding: 28px 20px;
     }
     body.empty-project #emptyState { display: flex; }
-    .empty-card { max-width: 420px; }
+    .empty-card { max-width: 520px; width: 100%; }
     .empty-card p { margin: 0 0 14px; color: var(--text); font-size: 16px; line-height: 1.5; }
     .empty-card .empty-hint { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
     .empty-card button {
@@ -1447,6 +1447,46 @@
     .seq-empty { color: var(--muted); font-size: 13px; padding: 20px 8px; }
     #seqPreviewVid { background: #000; }
     button:disabled { opacity: 0.55; cursor: default; }
+
+    /* ===== 링크로 열기 / 보기 전용 ===== */
+    #embedHost { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: transparent; }
+    .embed-mount { position: absolute; inset: 0; visibility: hidden; background: #000; pointer-events: none; }
+    .embed-mount.live { visibility: visible; }
+    .embed-mount iframe, .embed-mount video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: #000; object-fit: contain; }
+    body.embed-mode #currentFrame, body.embed-mode #viewCanvas, body.embed-mode #onionPrev, body.embed-mode #onionNext { display: none !important; }
+    body.embed-mode details.ctrl-section[data-sec="onion"] { display: none; }
+    #embedBadge { display: none; position: absolute; right: 10px; top: 10px; z-index: 9; background: rgba(20,20,26,0.82); color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 650; pointer-events: none; }
+    body.embed-mode #embedBadge { display: block; }
+    #embedNotice { display: none; margin: 0 0 6px; padding: 3px 10px; font-size: 11.5px; line-height: 1.45; color: var(--text); background: rgba(255,200,60,0.10); border: 1px solid rgba(255,200,60,0.45); border-radius: 6px; }
+    body.embed-mode #embedNotice { display: block; }
+    #linkMsg { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 80; max-width: min(760px, 92vw); display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 8px 28px rgba(0,0,0,0.5); }
+    #linkMsg.hidden { display: none; }
+    #linkMsg.ok { border-color: #3fae6a; }
+    #linkMsg.warn { border-color: #e0a526; }
+    #linkMsg.err { border-color: #e0524a; }
+    #linkMsg button { padding: 0 6px; font-size: 13px; flex: 0 0 auto; }
+    #linkModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 70; align-items: center; justify-content: center; padding: 24px; }
+    #linkModal.show { display: flex; }
+    #linkModal .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; max-width: 620px; width: 100%; box-shadow: 0 16px 48px rgba(0,0,0,0.5); }
+    #linkModal h2 { margin: 0 0 10px; font-size: 16px; }
+    #linkInput { width: 100%; box-sizing: border-box; resize: vertical; min-height: 54px; background: #0e0e12; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font: inherit; font-size: 13px; }
+    #linkModal .link-help { margin: 8px 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    #linkModal .row { margin-top: 8px; }
+    .link-recent-head { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; margin: 10px 0 4px; }
+    .link-recent-head button { font-size: 11px; padding: 1px 6px; }
+    .link-recent-row { display: flex; align-items: center; gap: 4px; }
+    .link-recent-open { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px !important; font-weight: 400 !important; padding: 3px 8px !important; background: transparent !important; color: var(--text) !important; border: 1px solid var(--border) !important; border-radius: 5px !important; }
+    .link-recent-open:hover { border-color: var(--accent) !important; }
+    .link-recent-x { font-size: 13px !important; padding: 1px 7px !important; background: transparent !important; color: var(--muted) !important; border: 1px solid var(--border) !important; border-radius: 5px !important; font-weight: 400 !important; }
+    .empty-card .empty-link { display: flex; gap: 6px; margin-top: 16px; }
+    .empty-card .empty-link input { flex: 1; min-width: 0; background: #0e0e12; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+    .empty-card .empty-link button { font-size: 13px; padding: 8px 14px; }
+    .empty-card #emptyRecent { margin-top: 10px; text-align: left; }
+    .empty-card #emptyRecent .link-recent-open { font-size: 12px !important; background: transparent !important; color: var(--text) !important; }
+    .empty-card #emptyRecent .link-recent-x, .empty-card #emptyRecent .link-recent-head button { padding: 1px 7px !important; font-size: 12px !important; background: transparent !important; color: var(--muted) !important; font-weight: 400 !important; }
+    .thumb.thumb-tc img { visibility: hidden; }
+    .thumb.thumb-tc::before { content: "구간 표시"; position: absolute; left: 0; right: 0; top: 28px; text-align: center; font-size: 11px; color: var(--accent); z-index: 1; }
+    #shareBtn { display: none; }
   </style>
 </head>
 <body>
@@ -1464,6 +1504,8 @@
       </select>
       <button type="button" id="loadBtn" title="로컬 영상 열기 (mp4, webm, mov)">영상 불러오기</button>
       <button type="button" id="seqBtn" title="여러 이미지를 이어 붙여 영상으로 만들기. 창이 열려 있으면 다시 눌러 닫기">이미지로 영상</button>
+      <button type="button" id="linkBtn" title="링크로 열기 — 영상(mp4·webm), 이미지·GIF, YouTube, Vimeo 주소">링크로 열기</button>
+      <button type="button" id="shareBtn" title="지금 보는 링크와 위치를 공유 주소로 복사">공유 링크</button>
         </div>
       </div>
       <div class="ctrl-section header-sec group" id="fpsGroup" style="display:none">
@@ -1471,11 +1513,14 @@
         <div class="ctrl-cluster">
         <span class="label">FPS</span>
         <select id="fpsSel" title="프레임레이트">
+          <option value="12">12</option>
+          <option value="15">15</option>
           <option value="23.976023976023978">23.976</option>
           <option value="24">24</option>
           <option value="25">25</option>
           <option value="29.97002997002997">29.97</option>
           <option value="30">30</option>
+          <option value="48">48</option>
           <option value="50">50</option>
           <option value="60">60</option>
         </select>
@@ -1505,6 +1550,7 @@
         <canvas id="rulerLeft" class="ruler-left" title="왼쪽에서 끌어 세로 가이드"></canvas>
         <div class="stack" id="stack">
           <img id="currentFrame" alt="현재 프레임" draggable="false">
+          <div id="embedHost"></div>
           <canvas id="viewCanvas"></canvas>
           <div id="onionPrev"></div>
           <div id="onionNext"></div>
@@ -1519,14 +1565,22 @@
             <p>아직 열린 영상이 없어요.</p>
             <button type="button" id="emptyLoadBtn">영상 불러오기</button>
             <button type="button" id="emptySeqBtn">이미지로 영상</button>
-            <p class="empty-hint">영상 파일(mp4 / webm / mov)이나 이미지 여러 장을 여기에 놓으세요.</p>
+            <button type="button" id="emptyLinkBtn">링크로 열기</button>
+            <div class="empty-link">
+              <input type="text" id="emptyLinkInput" placeholder="링크를 여기에 붙여 넣고 Enter (mp4·webm·GIF·이미지·YouTube·Vimeo)" spellcheck="false" autocomplete="off">
+              <button type="button" id="emptyLinkGo">열기</button>
+            </div>
+            <div id="emptyRecent"></div>
+            <p class="empty-hint">영상 파일(mp4 / webm / mov)이나 이미지 여러 장을 여기에 놓으세요. 링크도 끌어다 놓거나 아무 데서나 붙여 넣으면(Ctrl+V) 열려요.</p>
           </div>
         </div>
-        <div id="dropMask">영상을 여기에 놓으면 불러와</div>
+        <div id="embedBadge"></div>
+        <div id="dropMask">영상(또는 링크)을 여기에 놓으면 불러와</div>
       </div>
     </div>
 
     <div id="controls">
+      <div id="embedNotice"></div>
       <div id="fvConfirmBar" class="hidden">
         <span id="fvConfirmMsg">삭제할까요?</span>
         <button type="button" id="fvConfirmYes">삭제</button>
@@ -1924,7 +1978,7 @@
 
   <div id="help">
     <div class="card">
-      <p>「영상 불러오기」를 누르거나 영상 파일을 화면에 놓으면 됩니다. 같은 폴더에 frames/가 있으면 자동으로 열립니다. 「이미지로 영상」으로 여러 장의 이미지를 이어 붙여 영상으로 만들 수 있고, 이미지마다 유지 프레임(또는 초)과 초당 프레임을 정할 수 있습니다.</p>
+      <p>「링크로 열기」(또는 링크를 아무 데서나 Ctrl+V, 링크를 화면에 끌어다 놓기)로 영상·이미지·GIF 주소, YouTube, Vimeo를 열 수 있어요. 영상 주소는 서버가 CORS를 허용하면 모든 기능이, 막으면 보기 전용으로 열려요. YouTube·Vimeo는 보기 전용(재생·1프레임 이동·배속·구간 표시·구도 가이드·펜)이고 어니언 스킨·프레임 추출·내보내기·분석은 안 돼요. 「공유 링크」는 <code>?src=링크&amp;t=초</code> 주소를 복사해요. 「영상 불러오기」를 누르거나 영상 파일을 화면에 놓으면 됩니다. 같은 폴더에 frames/가 있으면 자동으로 열립니다. 「이미지로 영상」으로 여러 장의 이미지를 이어 붙여 영상으로 만들 수 있고, 이미지마다 유지 프레임(또는 초)과 초당 프레임을 정할 수 있습니다.</p>
       <h2>단축키</h2>
       <dl>
         <dt>← / →</dt><dd>이전 / 다음 프레임</dd>
@@ -2223,6 +2277,24 @@
       </div>
     </div>
   </div>
+  <div id="linkMsg" class="hidden"><span id="linkMsgText"></span><button type="button" id="linkMsgClose" aria-label="닫기">✕</button></div>
+  <div id="linkModal">
+    <div class="card">
+      <h2>링크로 열기</h2>
+      <textarea id="linkInput" rows="2" placeholder="링크를 붙여 넣어 줘 (Enter로 열기)" spellcheck="false"></textarea>
+      <p class="link-help">
+        <b>영상 주소</b>(mp4·webm·mov): 다 쓸 수 있어. 서버가 CORS를 막으면 보기 전용으로 열려.<br>
+        <b>이미지·GIF 주소</b>: 열려. 이미지 주소를 여러 줄 붙이면 이미지 시퀀스가 돼.<br>
+        <b>YouTube·Vimeo</b>: 보기 전용(재생·프레임 이동·배속·구간 표시·구도 가이드·펜). 어니언 스킨·추출·내보내기·분석은 안 돼.<br>
+        <b>공유</b>: 주소 뒤에 <code>?src=링크&amp;t=초</code>를 붙이면 바로 열려.
+      </p>
+      <div class="row">
+        <button type="button" class="primary" id="linkOpenBtn">열기</button>
+        <button type="button" id="linkCloseBtn">닫기</button>
+      </div>
+      <div id="linkRecent"></div>
+    </div>
+  </div>
   <div id="imgExportModal">
     <div class="card">
       <h2>이미지 저장</h2>
@@ -2355,6 +2427,9 @@
       let builtinProject = null;
       let project = makeEmptyProject();
       let loadedProject = null;
+      var embedState = { adapter: null, seekTimer: 0, pendingSeek: null, lastSeekAt: 0, token: 0 };
+      var linkMsgTimer = 0;
+      var linkBusy = 0;
       let bootPromise = Promise.resolve();
       let extractAbort = false;
       let extracting = false;
@@ -2413,6 +2488,7 @@
         return project.type === "video" ? videoPlay : srcAudio;
       }
       function mediaClock() {
+        if (project && project.type === "embed") return null;
         const el = mediaEl();
         return el && (el.src || el.currentSrc) ? el : null;
       }
@@ -2520,6 +2596,7 @@
 
       async function getDrawable(n) {
         if (n < 1 || n > TOTAL) return null;
+        if (project.type === "embed") return null;
         if (isStillProject()) return whenImg(getImage(n));
         return captureVideoFrame(n);
       }
@@ -2533,6 +2610,7 @@
 
       function preloadAround(n, radius) {
         radius = radius == null ? 24 : radius;
+        if (project.type === "embed") return;
         const lo = Math.max(1, n - radius);
         const hi = Math.min(TOTAL, n + radius);
         if (isStillProject()) {
@@ -2611,7 +2689,8 @@
         renderView(n, opts, seq);
         sizeGuideCanvas();
         scheduleLocalAnalysis();
-        if (playing && !opts.fromAudio) seekMediaToFrame(n);
+        if (project.type === "embed") { if (!opts.fromAudio) embedSeekTime(frameToTime(n) + 0.5 / FPS); }
+        else if (playing && !opts.fromAudio) seekMediaToFrame(n);
         if (!playing && !opts.fromAudio && !opts.silent) playScrubSnippet();
       }
 
@@ -2805,6 +2884,7 @@
       }
 
       async function renderView(n, opts, seq) {
+        if (project.type === "embed") return;
         const needCanvas = onionOn || project.type === "video";
         if (!needCanvas) {
           viewCanvas.style.display = "none";
@@ -2903,7 +2983,7 @@
         if (typeof schedulePersist === "function") schedulePersist();
         renderOnion();
       }
-      function toggleOnion() { setOnionOn(!onionOn); }
+      function toggleOnion() { if (embedBlock("어니언 스킨")) return; setOnionOn(!onionOn); }
       function ensureOnionOn() { if (!onionOn) setOnionOn(true); else renderOnion(); }
 
       function applyMediaVol() {
@@ -2913,6 +2993,7 @@
         videoPlay.muted = userMuted;
         $("muteBtn").textContent = userMuted ? "음소거 해제" : "음소거";
         $("muteBtn").classList.toggle("active", userMuted);
+        embedApplyVol();
       }
       function setVolume(v) {
         volume = Math.max(0, Math.min(1, v));
@@ -2927,6 +3008,7 @@
       }
 
       function seekMediaToFrame(n) {
+        if (project && project.type === "embed") { embedSeekTime(frameToTime(n) + 0.5 / FPS); return; }
         const el = mediaClock();
         if (!el) return;
         const t = frameToTime(n);
@@ -2967,6 +3049,7 @@
 
       function play() {
         if (playing || !hasMediaProject()) return;
+        if (project.type === "embed") { embedPlay(); return; }
         if (frame >= maxFrame() && indexOfFrame(frame) === frameCount() - 1) {
           setFrame(minFrame(), { silent: true });
         }
@@ -2999,12 +3082,14 @@
         playRaf = requestAnimationFrame(tick);
       }
       function pause() {
+        const wasPlaying = playing;
         playing = false;
         playBtn.textContent = "재생";
         if (playRaf) cancelAnimationFrame(playRaf);
         playRaf = 0;
         try { srcAudio.pause(); } catch (e) {}
         try { videoPlay.pause(); } catch (e) {}
+        embedPauseAdapter(wasPlaying);
         applyMediaVol();
       }
       function togglePlay() {
@@ -3382,7 +3467,8 @@
               });
             }
             const cap = document.createElement("span");
-            cap.textContent = String(n);
+            cap.textContent = (project.type === "embed") ? (timecode(n) + " · #" + n) : String(n);
+            if (project.type === "embed") el.classList.add("thumb-tc");
             const xbtn = document.createElement("button");
             xbtn.type = "button";
             xbtn.className = "thumb-x";
@@ -3500,14 +3586,16 @@
         } else {
           sub = project.name + " · " + TOTAL + "장 · " + fpsLabel(FPS) + "fps";
         }
+        if (project && project.type === "embed") sub = (project.name.length > 34 ? project.name.slice(0, 33) + "…" : project.name) + " · 보기 전용 · " + fpsLabel(FPS) + "fps";
         $("projectSub").textContent = sub;
         setEmptyMode(!hasMediaProject());
+        syncEmbedUi();
         const builtinOpt = $("projectSel") && $("projectSel").querySelector('option[value="builtin"]');
         if (builtinOpt) {
           builtinOpt.hidden = !(builtinProject && builtinProject.total >= 1);
           if (builtinProject && builtinProject.name) builtinOpt.textContent = builtinProject.name;
         }
-        $("fpsGroup").style.display = project.type === "video" ? "flex" : "none";
+        $("fpsGroup").style.display = (project.type === "video" || project.type === "embed") ? "flex" : "none";
         $("extractBtn").style.display = project.type === "video" ? "" : "none";
         const sel = $("projectSel");
         const hasLoaded = !!loadedProject;
@@ -3554,9 +3642,14 @@
       }
 
       function activateProject(p) {
+        if (p.type === "embed" && (!p.adapter || p.adapter.destroyed)) {
+          openLink(p.srcLink, { t: frameToTime(p.frame || 1), fps: p.fps, carry: p });
+          return;
+        }
         pause();
         saveProjectState();
         project = p;
+        if (p.type === "embed") embedActivate(p); else embedTeardown();
         TOTAL = p.total;
         FPS = p.fps;
         selection = p.selection ? p.selection.slice() : null;
@@ -3646,24 +3739,29 @@
 
       async function loadVideoFile(file, hints) {
         if (!file) return;
+        return loadVideoSource(URL.createObjectURL(file), file.name, hints, false);
+      }
+
+      async function loadVideoSource(url, fileName, hints, remote) {
         hints = hints || {};
         setError("");
         pause();
-        const url = URL.createObjectURL(file);
+        if (remote) { videoPlay.crossOrigin = "anonymous"; videoSeek.crossOrigin = "anonymous"; }
+        else { videoPlay.removeAttribute("crossorigin"); videoSeek.removeAttribute("crossorigin"); }
         videoPlay.src = url;
         videoSeek.src = url;
         try {
           await Promise.all([waitMedia(videoPlay), waitMedia(videoSeek)]);
         } catch (e) {
-          URL.revokeObjectURL(url);
+          if (!remote) URL.revokeObjectURL(url);
           setError(e.message || "영상을 열 수 없어.");
-          return;
+          return null;
         }
         const duration = videoPlay.duration;
         let fps = (hints.fps && isFinite(hints.fps) && hints.fps > 0) ? hints.fps : await measureFps(videoPlay);
         try { videoPlay.pause(); videoPlay.currentTime = 0; } catch (e) {}
         const total = (hints.total && hints.total > 0) ? hints.total : Math.max(1, Math.round(duration * fps));
-        if (loadedProject && loadedProject.url) {
+        if (loadedProject && loadedProject.url && !loadedProject.remote) {
           try { URL.revokeObjectURL(loadedProject.url); } catch (e) {}
         }
         jpegStore.forEach(function () {});
@@ -3677,19 +3775,21 @@
         loadedProject = {
           id: "loaded",
           type: "video",
-          name: file.name,
+          name: fileName,
           total: total,
           fps: fps,
           audioOffset: 0,
           duration: duration,
           url: url,
+          remote: remote ? url : "",
           selection: null,
           selText: "",
           selViewOnly: false,
-          frame: 1
+          frame: (hints.t && hints.t > 0) ? Math.max(1, Math.min(total, Math.floor(hints.t * fps + 1e-4) + 1)) : 1
         };
         activateProject(loadedProject);
         setError("");
+        return loadedProject;
       }
 
       function setProjectFps(fps) {
@@ -3701,7 +3801,7 @@
           setFrame(frame, { silent: true });
           return;
         }
-        if (project.type !== "video") return;
+        if (project.type !== "video" && project.type !== "embed") return;
         FPS = fps;
         project.fps = fps;
         project.total = Math.max(1, Math.round((project.duration || 0) * fps));
@@ -3988,6 +4088,7 @@
       }
       function toggleAnalyzePanel(opts) {
         opts = opts || {};
+        if (!isAnalyzePanelOpen() && embedBlock("분석")) return false;
         if (isAnalyzePanelOpen()) {
           hideAnalyzePanel();
           return false;
@@ -6546,7 +6647,6 @@
 
 
       window.__flipbook = {
-        get frame() { return frame; },
         get total() { return TOTAL; },
         get projectType() { return project.type; },
         get projectName() { return project && project.name; },
@@ -6626,6 +6726,7 @@
         speed = parseFloat(b.getAttribute("data-speed"));
         const btns = $("speedSeg").querySelectorAll("button");
         for (let i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === b);
+        if (project.type === "embed" && embedState.adapter) { embedState.adapter.setRate(speed); return; }
         if (playing) {
           const el = mediaClock();
           if (el) {
@@ -6876,7 +6977,7 @@
 
       ["dragenter", "dragover"].forEach(function (ev) {
         document.addEventListener(ev, function (e) {
-          if (![...e.dataTransfer.items].some(function (i) { return i.kind === "file"; })) return;
+          if (![...e.dataTransfer.items].some(function (i) { return i.kind === "file" || (i.kind === "string" && i.type === "text/uri-list"); })) return;
           e.preventDefault();
           document.body.classList.add("dragover");
         });
@@ -6893,7 +6994,13 @@
         document.body.classList.remove("dragover");
         if ($("seqModal") && $("seqModal").classList.contains("show")) return;
         const list = e.dataTransfer && e.dataTransfer.files;
-        if (!list || !list.length) return;
+        if (!list || !list.length) {
+          const dt = e.dataTransfer;
+          if (!dt) return;
+          const raw = (dt.getData("text/uri-list") || dt.getData("text/plain") || "").split(/\r?\n/).filter(function (l) { return l && l.charAt(0) !== "#"; }).join("\n");
+          if (looksLikeLinkText(raw)) openLink(raw, {});
+          return;
+        }
         const arr = [];
         for (let i = 0; i < list.length; i++) arr.push(list[i]);
         const imgs = arr.filter(seqIsImageFile);
@@ -7506,6 +7613,7 @@
       }
 
       async function openExport(kind) {
+        if (embedBlock(kind === "print" ? "인쇄" : "콜라주")) return false;
         setError("");
         showHelp(false);
         if (playing) pause();
@@ -9032,6 +9140,7 @@
       function showImgExport(on) {
         const m = $("imgExportModal");
         if (!m) return;
+        if (on && embedBlock("이미지 저장")) return;
         m.classList.toggle("show", !!on);
         if (on) {
           $("imgExStart").value = String(rangeFrom || 1);
@@ -9241,6 +9350,7 @@
       }
 
       async function runLocalAnalyses() {
+        if (project && project.type === "embed") return;
         const panel = $("analyzePanel");
         const panelOpen = !!(panel && panel.classList.contains("show"));
         if (!panelOpen && !guideShowBBox) return;
@@ -11574,6 +11684,798 @@
 
       seqBindUi();
 
+      // ===== 링크로 열기 =====
+      const LINK_RECENT_KEY = "fv-recent-links";
+      const LINK_RECENT_MAX = 10;
+      const SHARE_BASE = "https://kibang.github.io/frame-viewer/";
+      const IMG_EXT_RE = /\.(gif|png|jpe?g|webp|bmp|avif)$/i;
+      const VID_EXT_RE = /\.(mp4|webm|mov|m4v|mkv|ogv|ogg)$/i;
+
+      function linkMsg(text, kind, sticky) {
+        const box = $("linkMsg");
+        if (!box) return;
+        if (linkMsgTimer) { clearTimeout(linkMsgTimer); linkMsgTimer = 0; }
+        if (!text) { box.className = "hidden"; $("linkMsgText").textContent = ""; return; }
+        $("linkMsgText").textContent = text;
+        box.className = kind || "info";
+        if (!sticky && kind !== "err" && kind !== "warn") {
+          linkMsgTimer = setTimeout(function () { box.className = "hidden"; }, 7000);
+        }
+      }
+
+      function parseTimeParam(s) {
+        if (s == null) return null;
+        s = String(s).trim();
+        if (!s) return null;
+        if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+        let m = s.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s?)?$/i);
+        if (m && (m[1] || m[2] || m[3])) return (parseInt(m[1] || "0", 10) * 3600) + (parseInt(m[2] || "0", 10) * 60) + parseFloat(m[3] || "0");
+        m = s.match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/);
+        if (m) return (parseInt(m[1] || "0", 10) * 3600) + (parseInt(m[2], 10) * 60) + parseFloat(m[3]);
+        return null;
+      }
+
+      function parseMediaLink(raw) {
+        let s = String(raw || "").trim();
+        if (!s) return null;
+        if (/^(www\.|m\.)?(youtu\.be\/|youtube\.com\/|vimeo\.com\/|player\.vimeo\.com\/)/i.test(s)) s = "https://" + s;
+        let u;
+        try { u = new URL(s); } catch (e) { return { kind: "bad", raw: s, why: "주소 모양이 아니야. https://로 시작하는 링크를 붙여 줘." }; }
+        if (u.protocol !== "http:" && u.protocol !== "https:") return { kind: "bad", raw: s, why: "http/https 링크만 열 수 있어." };
+        const host = u.hostname.toLowerCase().replace(/^(www|m)\./, "");
+        let t = parseTimeParam(u.searchParams.get("t"));
+        if (t == null) t = parseTimeParam(u.searchParams.get("start"));
+        if (t == null) { const hm = u.hash.match(/[#&]t=([^&]+)/); if (hm) t = parseTimeParam(hm[1]); }
+        if (host === "youtube.com" || host === "music.youtube.com" || host === "youtube-nocookie.com" || host === "youtu.be") {
+          let id = "";
+          if (host === "youtu.be") id = u.pathname.split("/")[1] || "";
+          else if (u.pathname === "/watch") id = u.searchParams.get("v") || "";
+          else { const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([^/?#]+)/); if (m) id = m[2]; }
+          if (/^[A-Za-z0-9_-]{11}$/.test(id)) return { kind: "youtube", provider: "YouTube", id: id, t: t, url: "https://www.youtube.com/watch?v=" + id };
+          return { kind: "bad", raw: s, why: "YouTube 영상 주소를 못 읽었어. 영상 한 개의 주소(watch, youtu.be, shorts, embed)만 돼. 재생목록·채널 주소는 안 돼." };
+        }
+        if (host === "vimeo.com" || host === "player.vimeo.com") {
+          const segs = u.pathname.split("/").filter(Boolean);
+          let idx = -1;
+          for (let i = segs.length - 1; i >= 0; i--) { if (/^\d{5,}$/.test(segs[i])) { idx = i; break; } }
+          if (idx >= 0) {
+            let hash = u.searchParams.get("h") || "";
+            if (!hash && segs[idx + 1] && /^[0-9a-f]{8,}$/i.test(segs[idx + 1])) hash = segs[idx + 1];
+            const id = segs[idx];
+            return { kind: "vimeo", provider: "Vimeo", id: id, hash: hash, t: t, url: "https://vimeo.com/" + id + (hash ? "/" + hash : "") };
+          }
+          return { kind: "bad", raw: s, why: "Vimeo 영상 주소를 못 읽었어. vimeo.com/숫자 모양의 주소가 필요해." };
+        }
+        const path = decodeURIComponent(u.pathname || "");
+        let kind = "media";
+        if (/\.m3u8$/i.test(path)) kind = "hls";
+        else if (IMG_EXT_RE.test(path)) kind = "image";
+        else if (VID_EXT_RE.test(path)) kind = "video";
+        const base = path.split("/").filter(Boolean).pop() || u.hostname;
+        return { kind: kind, url: u.href, name: base, t: t };
+      }
+
+      // ---- 최근 링크 ----
+      function recentLoad() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(LINK_RECENT_KEY) || "[]");
+          if (!Array.isArray(arr)) return [];
+          return arr.filter(function (x) { return x && typeof x.url === "string"; }).slice(0, LINK_RECENT_MAX);
+        } catch (e) { return []; }
+      }
+      function recentSave(arr) { try { localStorage.setItem(LINK_RECENT_KEY, JSON.stringify(arr.slice(0, LINK_RECENT_MAX))); } catch (e) {} }
+      function recentAdd(url, title) {
+        const arr = recentLoad().filter(function (x) { return x.url !== url; });
+        arr.unshift({ url: url, title: title || "", ts: Date.now() });
+        recentSave(arr);
+        renderRecent();
+      }
+      function recentRemove(url) { recentSave(recentLoad().filter(function (x) { return x.url !== url; })); renderRecent(); }
+      function renderRecent() {
+        ["linkRecent", "emptyRecent"].forEach(function (id) {
+          const box = $(id);
+          if (!box) return;
+          const arr = recentLoad();
+          box.innerHTML = "";
+          box.classList.toggle("has-items", arr.length > 0);
+          if (!arr.length) return;
+          const head = document.createElement("div");
+          head.className = "link-recent-head";
+          head.textContent = "최근 링크";
+          const clr = document.createElement("button");
+          clr.type = "button";
+          clr.textContent = "지우기";
+          clr.addEventListener("click", function () { recentSave([]); renderRecent(); });
+          head.appendChild(clr);
+          box.appendChild(head);
+          arr.forEach(function (it) {
+            const row = document.createElement("div");
+            row.className = "link-recent-row";
+            const a = document.createElement("button");
+            a.type = "button";
+            a.className = "link-recent-open";
+            a.title = it.url;
+            a.textContent = (it.title ? it.title + " · " : "") + it.url.replace(/^https?:\/\/(www\.)?/, "");
+            a.addEventListener("click", function () { closeLinkModal(); openLink(it.url, {}); });
+            const x = document.createElement("button");
+            x.type = "button";
+            x.className = "link-recent-x";
+            x.setAttribute("aria-label", "목록에서 지우기");
+            x.textContent = "×";
+            x.addEventListener("click", function () { recentRemove(it.url); });
+            row.appendChild(a);
+            row.appendChild(x);
+            box.appendChild(row);
+          });
+        });
+      }
+
+      function openLinkModal(prefill) {
+        $("linkModal").classList.add("show");
+        renderRecent();
+        const inp = $("linkInput");
+        if (prefill != null) inp.value = prefill;
+        setTimeout(function () { inp.focus(); inp.select(); }, 0);
+      }
+      function closeLinkModal() { $("linkModal").classList.remove("show"); }
+
+      function looksLikeLinkText(text) {
+        const parts = String(text || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length || parts.length > 400) return false;
+        return parts.every(function (p) { return /^(https?:\/\/|(www\.|m\.)?(youtu\.be\/|youtube\.com\/|vimeo\.com\/))/i.test(p); });
+      }
+
+      // ---- 임베드(보기 전용) 어댑터 ----
+      function scriptOnce(src, test, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          if (test()) { resolve(); return; }
+          let s = document.querySelector('script[data-fv-src="' + src + '"]');
+          let done = false;
+          const fin = function (ok) { if (done) return; done = true; clearTimeout(timer); ok ? resolve() : reject(new Error("script")); };
+          const timer = setTimeout(function () { fin(false); }, timeoutMs || 15000);
+          if (!s) {
+            s = document.createElement("script");
+            s.src = src;
+            s.async = true;
+            s.setAttribute("data-fv-src", src);
+            s.addEventListener("error", function () { s.remove(); fin(false); });
+            document.head.appendChild(s);
+          }
+          s.addEventListener("load", function () { if (test()) fin(true); });
+          const poll = setInterval(function () { if (test()) { clearInterval(poll); fin(true); } else if (done) clearInterval(poll); }, 200);
+        });
+      }
+
+      function ytApiReady() {
+        if (window.YT && window.YT.Player) return Promise.resolve();
+        return new Promise(function (resolve, reject) {
+          const prev = window.onYouTubeIframeAPIReady;
+          let done = false;
+          window.onYouTubeIframeAPIReady = function () { if (typeof prev === "function") try { prev(); } catch (e) {} done = true; resolve(); };
+          scriptOnce("https://www.youtube.com/iframe_api", function () { return !!(window.YT && window.YT.Player); }, 15000).then(function () { if (!done) resolve(); }, function () { reject(new Error("YouTube 플레이어 스크립트를 불러오지 못했어. 인터넷 연결이나 광고 차단 설정을 확인해 줘.")); });
+        });
+      }
+
+      const YT_ERRORS = {
+        2: "YouTube 주소의 영상 번호가 잘못됐어.",
+        5: "이 브라우저의 YouTube 플레이어가 영상을 재생하지 못했어.",
+        100: "영상을 찾을 수 없어. 지워졌거나 비공개일 수 있어.",
+        101: "이 영상은 올린 사람이 다른 사이트에서 재생하는 걸 막아 뒀어.",
+        150: "이 영상은 올린 사람이 다른 사이트에서 재생하는 걸 막아 뒀어.",
+        153: "YouTube가 이 페이지에서 영상 재생을 거부했어(출처 정보 없음)."
+      };
+
+      function makeMount() {
+        const host = $("embedHost");
+        const m = document.createElement("div");
+        m.className = "embed-mount";
+        host.appendChild(m);
+        return m;
+      }
+
+      async function createYouTubeAdapter(info, mount, hooks) {
+        await ytApiReady();
+        const div = document.createElement("div");
+        mount.appendChild(div);
+        return await new Promise(function (resolve, reject) {
+          let settled = false, player = null, want = false;
+          const vars = { controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0, autoplay: 0 };
+          if (info.t) vars.start = Math.floor(info.t);
+          if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+          const fail = function (msg, code) {
+            const err = new Error(msg); err.code = code;
+            if (!settled) { settled = true; reject(err); }
+            else if (hooks && hooks.onError) hooks.onError(err);
+          };
+          const timer = setTimeout(function () { fail("YouTube 플레이어가 시간 안에 준비되지 않았어. 인터넷 연결을 확인해 줘.", "timeout"); }, 25000);
+          try {
+            player = new YT.Player(div, {
+              videoId: info.id, width: "100%", height: "100%", playerVars: vars,
+              events: {
+                onReady: function () {
+                  (async function () {
+                    let dur = 0;
+                    for (let i = 0; i < 20 && !(dur > 0); i++) { try { dur = player.getDuration(); } catch (e) {} if (!(dur > 0)) await new Promise(function (r) { setTimeout(r, 150); }); }
+                    if (!(dur > 0)) {
+                      try { player.mute(); player.playVideo(); } catch (e) {}
+                      for (let i = 0; i < 30 && !(dur > 0); i++) { await new Promise(function (r) { setTimeout(r, 200); }); try { dur = player.getDuration(); } catch (e) {} }
+                      try { player.pauseVideo(); player.seekTo(info.t || 0, true); player.unMute(); } catch (e) {}
+                    }
+                    clearTimeout(timer);
+                    if (settled) return;
+                    if (!(dur > 0)) { fail("영상 길이를 알 수 없어. 라이브 방송은 프레임 단위로 볼 수 없어.", "nodur"); return; }
+                    settled = true;
+                    const ad = {
+                      kind: "youtube", label: "YouTube", mount: mount, duration: dur, destroyed: false,
+                      getTime: function () { try { return player.getCurrentTime() || 0; } catch (e) { return 0; } },
+                      seek: function (t) { try { player.seekTo(t, true); } catch (e) {} },
+                      play: function () {
+                        want = true;
+                        let tries = 0;
+                        const kick = function () {
+                          if (!want || ad.destroyed) return;
+                          try { player.playVideo(); } catch (e) {}
+                          if (++tries < 6) setTimeout(function () { if (!want || ad.destroyed) return; let st = -1; try { st = player.getPlayerState(); } catch (e) {} if (st !== 1 && st !== 3) kick(); }, 900);
+                        };
+                        kick();
+                      },
+                      pause: function () { want = false; try { player.pauseVideo(); } catch (e) {} },
+                      setRate: function (r) { try { player.setPlaybackRate(r); } catch (e) {} },
+                      setVolume: function (v, muted) { try { player.setVolume(Math.round(v * 100)); if (muted) player.mute(); else player.unMute(); } catch (e) {} },
+                      state: function () { try { return player.getPlayerState(); } catch (e) { return -1; } },
+                      destroy: function () { ad.destroyed = true; try { player.destroy(); } catch (e) {} }
+                    };
+                    resolve(ad);
+                  })();
+                },
+                onError: function (e) {
+                  clearTimeout(timer);
+                  fail(YT_ERRORS[e.data] || ("YouTube 오류 " + e.data), e.data);
+                }
+              }
+            });
+          } catch (e) { clearTimeout(timer); fail("YouTube 플레이어를 만들지 못했어.", "init"); }
+        });
+      }
+
+      async function createVimeoAdapter(info, mount) {
+        try { await scriptOnce("https://player.vimeo.com/api/player.js", function () { return !!window.Vimeo; }, 15000); }
+        catch (e) { throw new Error("Vimeo 플레이어 스크립트를 불러오지 못했어. 인터넷 연결이나 광고 차단 설정을 확인해 줘."); }
+        const div = document.createElement("div");
+        div.style.cssText = "position:absolute;inset:0";
+        mount.appendChild(div);
+        const opt = { controls: false, title: false, byline: false, portrait: false, pip: false, dnt: true, autopause: false, playsinline: true };
+        if (info.hash) opt.url = "https://vimeo.com/" + info.id + "/" + info.hash; else opt.id = parseInt(info.id, 10);
+        let player;
+        try { player = new Vimeo.Player(div, opt); await Promise.race([player.ready(), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 25000); })]); }
+        catch (e) { throw new Error("Vimeo 영상을 열지 못했어. 비공개이거나 퍼가기가 막혀 있을 수 있어."); }
+        const fr = div.querySelector("iframe");
+        if (fr) { fr.style.width = "100%"; fr.style.height = "100%"; fr.removeAttribute("width"); fr.removeAttribute("height"); }
+        let dur = 0;
+        try { dur = await player.getDuration(); } catch (e) {}
+        if (!(dur > 0)) throw new Error("영상 길이를 알 수 없어. 라이브 방송은 프레임 단위로 볼 수 없어.");
+        const st = { t: info.t || 0, stamp: performance.now(), playing: false, rate: 1, ended: false };
+        player.on("timeupdate", function (d) { st.t = d.seconds; st.stamp = performance.now(); });
+        player.on("play", function () { st.playing = true; st.ended = false; st.stamp = performance.now(); });
+        player.on("pause", function () { st.playing = false; });
+        player.on("ended", function () { st.playing = false; st.ended = true; });
+        if (info.t) { try { player.setCurrentTime(info.t); } catch (e) {} }
+        const ad = {
+          kind: "vimeo", label: "Vimeo", mount: mount, duration: dur, destroyed: false,
+          getTime: function () { return st.playing ? Math.min(dur, st.t + (performance.now() - st.stamp) / 1000 * st.rate) : st.t; },
+          seek: function (t) { st.t = t; st.stamp = performance.now(); st.ended = false; try { player.setCurrentTime(t).catch(function () {}); } catch (e) {} },
+          play: function () { st.playing = true; st.stamp = performance.now(); try { player.play().catch(function () { st.playing = false; }); } catch (e) {} },
+          pause: function () { st.playing = false; try { player.pause().catch(function () {}); } catch (e) {} },
+          setRate: function (r) {
+            st.rate = r;
+            try { player.setPlaybackRate(r).catch(function () { st.rate = 1; linkMsg("Vimeo는 이 영상에서 " + r + "× 배속을 지원하지 않아. 0.5×~2×를 써 줘.", "warn"); }); } catch (e) {}
+          },
+          setVolume: function (v, muted) { try { player.setVolume(muted ? 0 : v).catch(function () {}); } catch (e) {} },
+          state: function () { return st.ended ? 0 : (st.playing ? 1 : 2); },
+          destroy: function () { ad.destroyed = true; try { player.destroy(); } catch (e) {} }
+        };
+        return ad;
+      }
+
+      async function createNativeAdapter(url, mount, info) {
+        const v = document.createElement("video");
+        v.playsInline = true;
+        v.preload = "auto";
+        v.src = url;
+        mount.appendChild(v);
+        await waitMedia(v);
+        if (info && info.t) { try { v.currentTime = info.t; } catch (e) {} }
+        const ad = {
+          kind: "native", label: "링크 영상", mount: mount, duration: v.duration, destroyed: false,
+          getTime: function () { return v.currentTime || 0; },
+          seek: function (t) { try { v.currentTime = t; } catch (e) {} },
+          play: function () { const p = v.play(); if (p && p.catch) p.catch(function () {}); },
+          pause: function () { try { v.pause(); } catch (e) {} },
+          setRate: function (r) { try { v.playbackRate = r; } catch (e) {} },
+          setVolume: function (vol, muted) { v.volume = vol; v.muted = !!muted; },
+          state: function () { return v.ended ? 0 : (v.paused ? 2 : 1); },
+          destroy: function () { ad.destroyed = true; try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} }
+        };
+        return ad;
+      }
+
+      function embedPlatformLabel(p) {
+        if (!p) return "";
+        if (p.provider === "YouTube" || p.provider === "Vimeo") return p.provider;
+        return "링크 영상";
+      }
+      function embedReasonText(p) {
+        const why = (p && p.embedKind === "native")
+          ? "링크 서버가 다른 사이트의 영상 읽기(CORS)를 막아 픽셀을 못 읽어요."
+          : "브라우저가 " + embedPlatformLabel(p) + " 플레이어 화면의 픽셀을 못 읽게 막아요.";
+        return "보기 전용 모드 — 되는 것: 재생·프레임 이동·배속·구간 표시·구도 가이드·펜. 안 되는 것: 어니언 스킨·프레임 추출·내보내기·분석 (" + why + ")";
+      }
+      function embedReasonTitle(p) {
+        let t = embedReasonText(p) + "\n전부 쓰려면 받아도 되는 영상을 파일로 받아 「영상 불러오기」로 여세요.";
+        if (!p || p.embedKind !== "native") t += "\n프레임 이동은 시간(1/fps) 이동이라 ±1프레임 오차가 있을 수 있고, 일시정지하면 " + embedPlatformLabel(p) + "이(가) 제목·재생 버튼을 화면에 띄울 수 있어요(플레이어 기능이라 끌 수 없어요).";
+        return t;
+      }
+
+      function embedBlock(what) {
+        if (!project || project.type !== "embed") return false;
+        linkMsg("보기 전용 모드에서는 「" + what + "」을(를) 쓸 수 없어요. 영상을 파일로 받아 「영상 불러오기」로 열면 돼요.", "warn");
+        return true;
+      }
+
+      function syncEmbedUi() {
+        const on = !!(project && project.type === "embed");
+        document.body.classList.toggle("embed-mode", on);
+        const ids = ["printBtn", "collageBtn", "imgExportBtn", "analyzeBtn", "onionBtn", "guideBBoxChk"];
+        ids.forEach(function (id) {
+          const b = $(id);
+          if (!b) return;
+          if (on) {
+            if (b.dataset.embedTitle === undefined) b.dataset.embedTitle = b.title || "";
+            b.disabled = true;
+            b.title = "보기 전용 모드에서는 쓸 수 없어요 (영상 픽셀을 못 읽음)";
+          } else if (b.dataset.embedTitle !== undefined) {
+            b.disabled = false;
+            b.title = b.dataset.embedTitle;
+            delete b.dataset.embedTitle;
+          }
+        });
+        if (on) {
+          if (typeof isAnalyzePanelOpen === "function" && isAnalyzePanelOpen()) hideAnalyzePanel();
+          if (guideShowBBox) { guideShowBBox = false; if ($("guideBBoxChk")) $("guideBBoxChk").checked = false; redrawGuides(); }
+          $("embedBadge").textContent = "보기 전용 · " + embedPlatformLabel(project);
+          $("embedNotice").textContent = embedReasonText(project);
+          $("embedNotice").title = embedReasonTitle(project);
+        }
+        const share = $("shareBtn");
+        if (share) share.style.display = projectShareUrl() ? "inline-block" : "none";
+      }
+
+      function embedTeardown(keep) {
+        if (embedState.seekTimer) { clearTimeout(embedState.seekTimer); embedState.seekTimer = 0; }
+        embedState.pendingSeek = null;
+        const host = $("embedHost");
+        if (embedState.adapter && embedState.adapter !== keep) {
+          try { embedState.adapter.destroy(); } catch (e) {}
+          try { if (embedState.adapter.mount) embedState.adapter.mount.remove(); } catch (e) {}
+        }
+        if (!keep) embedState.adapter = null;
+      }
+
+      function embedActivate(p) {
+        const old = embedState.adapter;
+        if (old && old !== p.adapter) {
+          try { old.destroy(); } catch (e) {}
+          try { if (old.mount) old.mount.remove(); } catch (e) {}
+        }
+        embedState.adapter = p.adapter;
+        if (p.adapter && p.adapter.mount) p.adapter.mount.classList.add("live");
+        applyMediaVol();
+        try { p.adapter.setRate(speed); } catch (e) {}
+      }
+
+      function embedApplyVol() {
+        const a = embedState.adapter;
+        if (a && project && project.type === "embed") a.setVolume(volume, userMuted);
+      }
+
+      function embedSeekTime(t) {
+        const a = embedState.adapter;
+        if (!a) return;
+        const d = a.duration || (project && project.duration) || 0;
+        t = d > 0 ? Math.max(0, Math.min(t, Math.max(0, d - 0.05))) : Math.max(0, t);
+        embedState.pendingSeek = t;
+        if (embedState.seekTimer) return;
+        const wait = Math.max(0, 70 - (performance.now() - embedState.lastSeekAt));
+        embedState.seekTimer = setTimeout(function () {
+          embedState.seekTimer = 0;
+          const tt = embedState.pendingSeek;
+          embedState.pendingSeek = null;
+          embedState.lastSeekAt = performance.now();
+          const ad = embedState.adapter;
+          if (!ad || tt == null) return;
+          ad.seek(tt);
+          if (!playing) ad.pause();
+        }, wait);
+      }
+
+      function embedPlay() {
+        const a = embedState.adapter;
+        if (!a) return;
+        if (frame >= maxFrame() && indexOfFrame(frame) === frameCount() - 1) {
+          setFrame(minFrame(), { silent: true });
+        }
+        playing = true;
+        playBtn.textContent = "일시정지";
+        a.setRate(speed);
+        applyMediaVol();
+        if (embedState.seekTimer) { /* 대기 중인 이동이 먼저 적용된다 */ }
+        a.play();
+        playRaf = requestAnimationFrame(embedLoop);
+      }
+
+      function embedLoop() {
+        if (!playing || !project || project.type !== "embed") return;
+        const a = embedState.adapter;
+        if (!a) return;
+        const t = a.getTime();
+        const st = a.state();
+        const n = timeToFrame(t);
+        if (st === 0 || t >= project.duration - 0.5 / FPS) {
+          setFrame(inSelView() ? maxFrame() : TOTAL, { fromAudio: true, silent: true });
+          pause();
+          return;
+        }
+        if (inSelView()) {
+          const idx = indexOfFrame(frame);
+          if (idx < 0) { setFrame(minFrame(), { silent: true }); }
+          else {
+            const end = runEndIndex(idx);
+            const endFrame = selection[end];
+            if (n > endFrame) {
+              if (end + 1 < selection.length) setFrame(selection[end + 1], { silent: true });
+              else { setFrame(endFrame, { silent: true }); pause(); return; }
+            } else if (n >= selection[idx] && n !== frame) setFrame(n, { fromAudio: true, silent: true });
+          }
+        } else if (n !== frame) setFrame(n, { fromAudio: true, silent: true });
+        playRaf = requestAnimationFrame(embedLoop);
+      }
+
+      function embedPauseAdapter(wasPlaying) {
+        const a = embedState.adapter;
+        if (!a || !project || project.type !== "embed") return;
+        a.pause();
+        if (wasPlaying) {
+          const n = timeToFrame(a.getTime());
+          if (n !== frame) setFrame(n, { fromAudio: true, silent: true });
+        }
+      }
+
+      // ---- 링크 열기 본체 ----
+      function nameFromUrl(u) {
+        try {
+          const p = decodeURIComponent(new URL(u).pathname).split("/").filter(Boolean).pop();
+          return p || new URL(u).hostname;
+        } catch (e) { return u; }
+      }
+
+      async function fetchEmbedTitle(info) {
+        try {
+          const ep = info.kind === "youtube"
+            ? "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(info.url)
+            : "https://vimeo.com/api/oembed.json?url=" + encodeURIComponent(info.url);
+          const ctl = new AbortController();
+          const tm = setTimeout(function () { ctl.abort(); }, 4000);
+          const r = await fetch(ep, { signal: ctl.signal });
+          clearTimeout(tm);
+          if (!r.ok) return "";
+          const j = await r.json();
+          return (j && j.title) ? String(j.title).slice(0, 80) : "";
+        } catch (e) { return ""; }
+      }
+
+      function probeVideo(url, cors, timeoutMs) {
+        return new Promise(function (resolve) {
+          const v = document.createElement("video");
+          v.preload = "metadata";
+          v.muted = true;
+          if (cors) v.crossOrigin = "anonymous";
+          let done = false;
+          const fin = function (ok, reason) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            try { v.removeAttribute("src"); v.load(); } catch (e) {}
+            resolve({ ok: ok, reason: reason || "" });
+          };
+          const timer = setTimeout(function () { fin(false, "timeout"); }, timeoutMs || 20000);
+          v.addEventListener("loadedmetadata", function () { fin(isFinite(v.duration) && v.duration > 0, "meta"); });
+          v.addEventListener("error", function () { fin(false, "error"); });
+          v.src = url;
+        });
+      }
+      function probeImage(url, cors) {
+        return new Promise(function (resolve) {
+          const im = new Image();
+          if (cors) im.crossOrigin = "anonymous";
+          const timer = setTimeout(function () { resolve(false); }, 20000);
+          im.onload = function () { clearTimeout(timer); resolve(true); };
+          im.onerror = function () { clearTimeout(timer); resolve(false); };
+          im.src = url;
+        });
+      }
+
+      function failHint(url) {
+        if (location.protocol === "https:" && /^http:\/\//i.test(url)) return " http 주소는 https 사이트에서 막혀. https로 바꿔서 다시 해 봐.";
+        return "";
+      }
+
+      async function activateEmbedProject(info, adapter, opts, extra) {
+        const fps = opts.fps && opts.fps > 0 ? opts.fps : 24;
+        const total = Math.max(1, Math.round(adapter.duration * fps));
+        const t = info.t != null ? info.t : (opts.t || 0);
+        const startFrame = Math.max(1, Math.min(total, Math.floor(t * fps + 1e-4) + 1));
+        const title = (extra && extra.title) || "";
+        const p = {
+          id: "loaded", type: "embed", provider: extra && extra.provider ? extra.provider : adapter.label,
+          embedKind: adapter.kind, adapter: adapter, srcLink: info.url, info: info,
+          name: title || ((extra && extra.provider ? extra.provider : adapter.label) + " " + (info.id || nameFromUrl(info.url))),
+          title: "", total: total, fps: fps, audioOffset: 0, duration: adapter.duration,
+          selection: null, selText: "", selViewOnly: false, frame: startFrame
+        };
+        if (opts.carry && opts.carry.selection) { p.selection = opts.carry.selection.slice(); p.selText = opts.carry.selText || ""; p.selViewOnly = !!opts.carry.selViewOnly; }
+        loadedProject = p;
+        activateProject(p);
+        return p;
+      }
+
+      async function openEmbedLink(info, opts) {
+        const mount = makeMount();
+        let adapter;
+        const hooks = { onError: function (err) { linkMsg(err.message, "err", true); } };
+        try {
+          linkMsg(info.provider + " 플레이어를 불러오는 중…", "info", true);
+          adapter = info.kind === "youtube" ? await createYouTubeAdapter(info, mount, hooks) : await createVimeoAdapter(info, mount);
+        } catch (e) {
+          try { mount.remove(); } catch (er) {}
+          let msg = (e && e.message) || (info.provider + " 영상을 열지 못했어.");
+          if (info.kind === "youtube" && e && e.code === 153 && location.protocol === "file:") {
+            msg += " 파일(file://)로 연 뷰어에서는 YouTube가 막을 때가 있어. 웹 주소 " + SHARE_BASE + " 에서 열어 줘.";
+          } else if (info.kind === "youtube" && e && e.code === 153) {
+            msg += " 잠시 뒤 다시 해 보거나 다른 브라우저로 열어 줘.";
+          }
+          linkMsg(msg, "err", true);
+          return false;
+        }
+        const title = await fetchEmbedTitle(info);
+        await activateEmbedProject(info, adapter, opts, { title: title, provider: info.provider });
+        recentAdd(info.url, title);
+        linkMsg(info.provider + " 영상을 보기 전용 모드로 열었어. 어니언 스킨·프레임 추출·내보내기·분석은 쓸 수 없어.", "ok");
+        return true;
+      }
+
+      async function openRemoteVideo(info, opts) {
+        const url = info.url;
+        linkMsg("영상 주소를 확인하는 중…", "info", true);
+        const r1 = await probeVideo(url, true);
+        if (r1.ok) {
+          const p = await loadVideoSource(url, info.name || nameFromUrl(url), { t: info.t != null ? info.t : opts.t, fps: opts.fps }, true);
+          if (p) {
+            recentAdd(url, "");
+            linkMsg("링크 영상을 열었어. 프레임 추출·어니언 스킨·내보내기·분석을 다 쓸 수 있어.", "ok");
+            return true;
+          }
+          linkMsg("영상을 열지 못했어." + failHint(url), "err", true);
+          return false;
+        }
+        const r2 = await probeVideo(url, false);
+        if (r2.ok) {
+          const mount = makeMount();
+          let adapter;
+          try { adapter = await createNativeAdapter(url, mount, { t: info.t != null ? info.t : opts.t }); }
+          catch (e) { try { mount.remove(); } catch (er) {} linkMsg("영상을 열지 못했어." + failHint(url), "err", true); return false; }
+          await activateEmbedProject(info, adapter, opts, { title: info.name || nameFromUrl(url), provider: "링크 영상" });
+          recentAdd(url, "");
+          linkMsg("이 서버가 다른 사이트에서 영상을 읽는 걸 막아 뒀어(CORS). 보기 전용으로 열었어. 전부 쓰려면 파일로 다운로드한 뒤 「영상 불러오기」로 열어 줘.", "warn", true);
+          return true;
+        }
+        if (info.kind === "media" && await probeImage(url, false)) return openRemoteImages([info], opts);
+        linkMsg("영상을 열 수 없어. 주소가 맞는지, 로그인이 필요한 링크가 아닌지, mp4/webm 같은 영상 파일 주소인지 확인해 줘." + failHint(url), "err", true);
+        return false;
+      }
+
+      async function decodeGifFrames(blob) {
+        if (!window.ImageDecoder) return null;
+        try {
+          const dec = new ImageDecoder({ data: await blob.arrayBuffer(), type: blob.type && /^image\//.test(blob.type) ? blob.type : "image/gif" });
+          await dec.tracks.ready;
+          const track = dec.tracks.selectedTrack;
+          const n = Math.min(track.frameCount || 1, 1500);
+          if (n < 2) { dec.close(); return null; }
+          const urls = [];
+          let durSum = 0;
+          for (let i = 0; i < n; i++) {
+            const res = await dec.decode({ frameIndex: i });
+            const img = res.image;
+            durSum += (img.duration || 100000);
+            const c = document.createElement("canvas");
+            c.width = img.displayWidth; c.height = img.displayHeight;
+            c.getContext("2d").drawImage(img, 0, 0);
+            img.close();
+            const b = await new Promise(function (rs) { c.toBlob(rs, "image/png"); });
+            urls.push(URL.createObjectURL(b));
+          }
+          dec.close();
+          const avg = durSum / n / 1e6;
+          return { urls: urls, fps: Math.max(1, Math.min(60, Math.round(1 / Math.max(0.01, avg) * 100) / 100)) };
+        } catch (e) { return null; }
+      }
+
+      async function openRemoteImages(infos, opts) {
+        linkMsg("이미지를 불러오는 중…", "info", true);
+        const urls = [];
+        let fps = opts.fps && opts.fps > 0 ? opts.fps : 24;
+        let blocked = false;
+        let gifNote = "";
+        for (let i = 0; i < infos.length; i++) {
+          const u = infos[i].url;
+          let blobUrl = "";
+          try {
+            const res = await fetch(u, { mode: "cors" });
+            if (!res.ok) throw new Error("http " + res.status);
+            const blob = await res.blob();
+            if (/gif/i.test(blob.type) || /\.gif(\?|$)/i.test(u)) {
+              const g = await decodeGifFrames(blob);
+              if (g) { g.urls.forEach(function (x) { urls.push(x); }); if (infos.length === 1) { fps = (opts.fps && opts.fps > 0) ? opts.fps : g.fps; gifNote = " (GIF " + g.urls.length + "프레임)"; } continue; }
+            }
+            blobUrl = URL.createObjectURL(blob);
+            if (!(await probeImage(blobUrl, false))) { URL.revokeObjectURL(blobUrl); throw new Error("not image"); }
+          } catch (e) {
+            if (await probeImage(u, false)) { blocked = true; blobUrl = u; }
+            else {
+              linkMsg("이미지를 열 수 없어: " + u.slice(0, 80) + " — 주소와 형식(png/jpg/webp/gif)을 확인해 줘." + failHint(u), "err", true);
+              return false;
+            }
+          }
+          urls.push(blobUrl);
+        }
+        const frameUrls = {};
+        urls.forEach(function (x, i) { frameUrls[i + 1] = x; });
+        const p = {
+          id: "images", type: "images",
+          name: (infos.length === 1 ? (infos[0].name || nameFromUrl(infos[0].url)) : "링크 이미지 " + infos.length + "장") + gifNote,
+          title: "", total: urls.length, fps: fps, duration: urls.length / fps, frameUrls: frameUrls,
+          selection: null, selText: "", selViewOnly: false, hasAudio: false, frame: 1,
+          srcLink: infos.length === 1 ? infos[0].url : ""
+        };
+        seqState.project = p;
+        activateProject(p);
+        infos.forEach(function (x) { recentAdd(x.url, ""); });
+        if (blocked) linkMsg("이 서버가 이미지 읽기(CORS)를 막아서 눈으로 보는 것만 돼. 어니언 스킨 외곽선·분석은 안 될 수 있어. 파일로 저장한 뒤 「이미지로 영상」으로 열면 다 돼.", "warn", true);
+        else linkMsg("이미지 " + urls.length + "장을 열었어." + gifNote, "ok");
+        return true;
+      }
+
+      async function openLink(raw, opts) {
+        opts = opts || {};
+        const parts = String(raw || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) { linkMsg("링크를 붙여 넣어 줘.", "warn"); return false; }
+        const infos = parts.map(parseMediaLink);
+        const bad = infos.find(function (x) { return !x || x.kind === "bad"; });
+        if (bad) { linkMsg(bad.why || "열 수 없는 링크야.", "err", true); return false; }
+        if (linkBusy) { linkMsg("아직 이전 링크를 여는 중이야.", "warn"); return false; }
+        linkBusy++;
+        setError("");
+        try {
+          if (infos.length > 1) {
+            if (infos.every(function (x) { return x.kind === "image"; })) return await openRemoteImages(infos, opts);
+            linkMsg("링크를 한 번에 하나씩 열어 줘. (이미지 주소만 여러 개 붙이면 이미지 시퀀스로 열려.)", "warn");
+            return false;
+          }
+          const info = infos[0];
+          if (opts.t != null && info.t == null) info.t = opts.t;
+          if (info.kind === "youtube" || info.kind === "vimeo") return await openEmbedLink(info, opts);
+          if (info.kind === "image") return await openRemoteImages([info], opts);
+          if (info.kind === "hls") {
+            const probe = document.createElement("video");
+            if (!probe.canPlayType("application/vnd.apple.mpegurl")) {
+              linkMsg("m3u8(HLS) 스트림은 이 브라우저가 직접 못 열어(Safari만 돼). mp4로 받은 뒤 「영상 불러오기」로 열어 줘.", "err", true);
+              return false;
+            }
+          }
+          return await openRemoteVideo(info, opts);
+        } catch (e) {
+          linkMsg("링크를 여는 중 오류가 났어: " + ((e && e.message) || e), "err", true);
+          return false;
+        } finally {
+          linkBusy--;
+        }
+      }
+
+      function projectShareUrl() {
+        let link = "";
+        if (!project) return "";
+        if (project.type === "embed") link = project.srcLink;
+        else if (project.type === "video" && project.remote) link = project.remote;
+        else if (project.type === "images" && project.srcLink) link = project.srcLink;
+        if (!link) return "";
+        const base = (/^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SHARE_BASE);
+        let q = "?src=" + encodeURIComponent(link);
+        if (project.type !== "images") {
+          const t = Math.round(frameToTime(frame) * 100) / 100;
+          if (t > 0) q += "&t=" + t;
+        }
+        if (project.type === "embed" && Math.abs(FPS - 24) > 0.001) q += "&fps=" + (Math.round(FPS * 1000) / 1000);
+        return base + q;
+      }
+
+      async function copyShareLink() {
+        const url = projectShareUrl();
+        if (!url) { linkMsg("링크로 연 영상일 때만 공유 링크를 만들 수 있어.", "warn"); return; }
+        try {
+          await navigator.clipboard.writeText(url);
+          linkMsg("공유 링크를 복사했어. 지금 위치(" + formatTime(frameToTime(frame)) + ")부터 열려.", "ok");
+        } catch (e) {
+          openLinkModal(url);
+          linkMsg("자동 복사가 막혀서 링크창에 넣어 뒀어. Ctrl+C로 복사해 줘.", "warn");
+        }
+      }
+
+      function bindLinkUi() {
+        const open = function () { openLinkModal(); };
+        $("linkBtn").addEventListener("click", open);
+        if ($("emptyLinkBtn")) $("emptyLinkBtn").addEventListener("click", open);
+        $("shareBtn").addEventListener("click", copyShareLink);
+        $("linkCloseBtn").addEventListener("click", closeLinkModal);
+        $("linkModal").addEventListener("click", function (e) { if (e.target.id === "linkModal") closeLinkModal(); });
+        const go = function () {
+          const v = $("linkInput").value;
+          if (!String(v).trim()) { linkMsg("링크를 붙여 넣어 줘.", "warn"); return; }
+          closeLinkModal();
+          openLink(v, {});
+        };
+        $("linkOpenBtn").addEventListener("click", go);
+        $("linkInput").addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); }
+          if (e.key === "Escape") { e.preventDefault(); closeLinkModal(); }
+        });
+        const emptyGo = function () {
+          const v = $("emptyLinkInput").value;
+          if (!String(v).trim()) { linkMsg("링크를 붙여 넣어 줘.", "warn"); return; }
+          openLink(v, {}).then(function (ok) { if (ok) $("emptyLinkInput").value = ""; });
+        };
+        $("emptyLinkGo").addEventListener("click", emptyGo);
+        $("emptyLinkInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); emptyGo(); } });
+        $("emptyLinkInput").addEventListener("paste", function () { setTimeout(function () { if (looksLikeLinkText($("emptyLinkInput").value)) emptyGo(); }, 0); });
+        $("linkMsgClose").addEventListener("click", function () { linkMsg(""); });
+        document.addEventListener("paste", function (e) {
+          if (isEditable(e.target)) return;
+          if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length) return;
+          const text = e.clipboardData ? e.clipboardData.getData("text") : "";
+          if (looksLikeLinkText(text)) { e.preventDefault(); openLink(text, {}); }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && $("linkModal").classList.contains("show")) { closeLinkModal(); }
+        });
+        renderRecent();
+      }
+      bindLinkUi();
+      Object.assign(window.__flipbook, {
+        openLink: openLink,
+        parseLink: parseMediaLink,
+        shareUrl: projectShareUrl,
+        embedInfo: function () { const a = embedState.adapter; return a ? { kind: a.kind, duration: a.duration, time: a.getTime(), state: a.state() } : null; }
+      });
+
+      function initialLinkFromQuery() {
+        let q;
+        try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+        const src = q.get("src");
+        if (!src) return null;
+        const t = parseTimeParam(q.get("t"));
+        const fps = parseFloat(q.get("fps"));
+        return { src: src, t: t, fps: isFinite(fps) && fps > 0 ? fps : null };
+      }
+
       async function boot() {
         setEmptyMode(true);
         updateProjectChrome();
@@ -11596,6 +12498,8 @@
           }
           activateProject(makeEmptyProject());
         }
+        const q = initialLinkFromQuery();
+        if (q) openLink(q.src, { t: q.t, fps: q.fps });
       }
 
       // Start
