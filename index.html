@@ -4464,7 +4464,9 @@
         const cg = lsGetJson("fv-custom-guides", null);
         if (Array.isArray(cg)) {
           customGuides = cg;
+          sanitizeCustomGuides(false);
           for (let i = 0; i < customGuides.length; i++) ensureCustomStyle(customGuides[i], false);
+          if (customGuides.length !== cg.length) schedulePersist();
         }
         const p = lsGetJson("fv-pen", null);
         if (p) {
@@ -4507,6 +4509,39 @@
         return radialDual ? radialVPs.slice(0, 2) : radialVPs.slice(0, 1);
       }
 
+
+      function isValidCustomGuide(g) {
+        if (!g || typeof g !== "object") return false;
+        if (g.type === "h" || g.type === "v") {
+          const a = +g.a;
+          if (!isFinite(a)) return false;
+          // 프레임 가장자리에 붙은 가로·세로는 테두리처럼 보여서 버린다
+          return a > 0.005 && a < 0.995;
+        }
+        if (g.type === "line") {
+          const x1 = +g.x1, y1 = +g.y1, x2 = +g.x2, y2 = +g.y2;
+          if (![x1, y1, x2, y2].every(isFinite)) return false;
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          if (len < 0.008) return false;
+          const on = function (v, edge) { return Math.abs(v - edge) < 0.005; };
+          const edgeOf = function (x, y) { return on(x, 0) || on(x, 1) || on(y, 0) || on(y, 1); };
+          if (on(x1, 0) && on(x2, 0)) return false;
+          if (on(x1, 1) && on(x2, 1)) return false;
+          if (on(y1, 0) && on(y2, 0)) return false;
+          if (on(y1, 1) && on(y2, 1)) return false;
+          // 가장자리에서 시작한 짧은 대각선(실수로 생긴 틱)은 테두리처럼 보여서 버린다
+          if (len < 0.08 && (edgeOf(x1, y1) || edgeOf(x2, y2))) return false;
+          return true;
+        }
+        return false;
+      }
+      function sanitizeCustomGuides(persist) {
+        const before = customGuides ? customGuides.length : 0;
+        customGuides = (customGuides || []).filter(isValidCustomGuide);
+        if (customSel >= customGuides.length) customSel = customGuides.length - 1;
+        if (persist && customGuides.length !== before) schedulePersist();
+        return before - customGuides.length;
+      }
       function ensureCustomStyle(g, isNew) {
         if (!g) return g;
         if (!g.color) g.color = isNew ? customDefaultColor : "#00e5ff";
@@ -4536,7 +4571,7 @@
       function drawCustomGuides(ctx, w, h, exportKind, handles) {
         for (let i = 0; i < customGuides.length; i++) {
           const g = customGuides[i];
-          if (g.hidden) continue;
+          if (!isValidCustomGuide(g) || g.hidden) continue;
           if (exportKind && g.output && g.output[exportKind] === false) continue;
           ctx.save();
           applyCustomGuideStyle(ctx, w, g);
@@ -4870,11 +4905,12 @@
         if (!customLineStart) return false;
         const p = snapLineEnd(customLineStart, { x: x, y: y }, shift);
         const d = Math.hypot(p.x - customLineStart.x, p.y - customLineStart.y);
-        if (d < 0.008) {
+        const draft = { type: "line", x1: customLineStart.x, y1: customLineStart.y, x2: p.x, y2: p.y };
+        if (d < 0.008 || !isValidCustomGuide(draft)) {
           customLineDragging = false;
           return false;
         }
-        addCustomGuide({ type: "line", x1: customLineStart.x, y1: customLineStart.y, x2: p.x, y2: p.y });
+        addCustomGuide(draft);
         resetCustomLineDraft();
         customLineMade = true;
         syncLineModeUI();
@@ -13011,6 +13047,8 @@
         capEnsureStream: capEnsureStream,
         capConnected: function () { return !!(tabCap.track && tabCap.track.readyState === "live"); },
         capCount: function () { return captureStore.size; },
+        customGuides: function () { return customGuides; },
+        sanitizeGuides: function () { return typeof sanitizeCustomGuides==="function" ? sanitizeCustomGuides() : customGuides.length; },
         capHas: function (n) { return captureStore.has(n); },
         shareUrl: projectShareUrl,
         embedInfo: function () { const a = embedState.adapter; return a ? { kind: a.kind, duration: a.duration, time: a.getTime(), state: a.state() } : null; }
