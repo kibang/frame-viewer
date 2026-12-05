@@ -1449,6 +1449,7 @@
     button:disabled { opacity: 0.55; cursor: default; }
 
     /* ===== 링크로 열기 / 보기 전용 ===== */
+    #viewport, #viewport:focus, #viewport:focus-visible, #embedHost, .embed-mount, .embed-mount iframe, .embed-mount video, .embed-mount iframe:focus, .embed-mount iframe:focus-visible { outline: none !important; }
     #embedHost { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: transparent; }
     .embed-mount { position: absolute; inset: 0; visibility: hidden; background: #000; pointer-events: none; }
     .embed-mount.live { visibility: visible; }
@@ -11870,6 +11871,9 @@
         const m = document.createElement("div");
         m.className = "embed-mount";
         host.appendChild(m);
+        new MutationObserver(function () {
+          m.querySelectorAll("iframe").forEach(function (f) { f.setAttribute("tabindex", "-1"); });
+        }).observe(m, { childList: true, subtree: true });
         return m;
       }
 
@@ -11878,7 +11882,28 @@
         const div = document.createElement("div");
         mount.appendChild(div);
         return await new Promise(function (resolve, reject) {
-          let settled = false, player = null, want = false;
+          let settled = false, player = null, want = false, priming = false, primeSeek = null;
+          // 아직 시작 전인 플레이어는 이동 명령을 무시하므로, 소리 없이 잠깐 재생해 깨운 뒤 이동한다
+          const prime = function () {
+            priming = true;
+            let wasMuted = false;
+            try { wasMuted = player.isMuted(); player.mute(); player.playVideo(); } catch (e) {}
+            let waited = 0;
+            const iv = setInterval(function () {
+              waited += 150;
+              let st = -1;
+              try { st = player.getPlayerState(); } catch (e) {}
+              if (st === 1 || waited > 7000) {
+                clearInterval(iv);
+                priming = false;
+                if (st === 1) {
+                  try { player.seekTo(primeSeek, true); } catch (e) {}
+                  if (!want) { try { player.pauseVideo(); } catch (e) {} }
+                } else if (hooks && hooks.onError) hooks.onError(new Error("YouTube 플레이어가 응답하지 않아. 잠시 뒤 다시 열어 보거나 웹 주소에서 열어 줘."));
+                if (!wasMuted) { try { player.unMute(); } catch (e) {} }
+              }
+            }, 150);
+          };
           const vars = { controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0, autoplay: 0 };
           if (info.t) vars.start = Math.floor(info.t);
           if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
@@ -11908,7 +11933,12 @@
                     const ad = {
                       kind: "youtube", label: "YouTube", mount: mount, duration: dur, destroyed: false,
                       getTime: function () { try { return player.getCurrentTime() || 0; } catch (e) { return 0; } },
-                      seek: function (t) { try { player.seekTo(t, true); } catch (e) {} },
+                      seek: function (t) {
+                        let st = -1;
+                        try { st = player.getPlayerState(); } catch (e) {}
+                        if (st === -1 || st === 5) { primeSeek = t; if (!priming) prime(); return; }
+                        try { player.seekTo(t, true); } catch (e) {}
+                      },
                       play: function () {
                         want = true;
                         let tries = 0;
@@ -12060,6 +12090,14 @@
         }
         if (!keep) embedState.adapter = null;
       }
+
+      window.addEventListener("blur", function () {
+        // 플레이어(iframe)가 포커스를 가져가면 단축키가 막히고 파란 포커스 선이 생겨서, 포커스를 뷰어로 돌려놓는다
+        setTimeout(function () {
+          const ae = document.activeElement;
+          if (ae && ae.tagName === "IFRAME" && ae.closest && ae.closest("#embedHost")) { try { ae.blur(); } catch (e) {} const vp = $("viewport"); if (vp) vp.focus({ preventScroll: true }); }
+        }, 0);
+      });
 
       function embedActivate(p) {
         const old = embedState.adapter;
