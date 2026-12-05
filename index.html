@@ -1449,7 +1449,30 @@
     button:disabled { opacity: 0.55; cursor: default; }
 
     /* ===== 링크로 열기 / 보기 전용 ===== */
-    #viewport, #viewport:focus, #viewport:focus-visible, #embedHost, .embed-mount, .embed-mount iframe, .embed-mount video, .embed-mount iframe:focus, .embed-mount iframe:focus-visible { outline: none !important; }
+
+    #viewport, #viewport:focus, #viewport:focus-visible,
+    .viewport, .viewport:focus, .viewport:focus-visible,
+    #embedHost, #stack, #guideCanvas, #toolCanvas, #currentFrame, #viewCanvas,
+    .embed-mount, .embed-mount iframe, .embed-mount video,
+    .embed-mount iframe:focus, .embed-mount iframe:focus-visible {
+      outline: none !important;
+      outline-offset: 0 !important;
+    }
+    .embed-mount iframe, .embed-mount video { border: 0 !important; box-shadow: none !important; }
+    body.cap-hide-ui #embedBadge,
+    body.cap-hide-ui #meta,
+    body.cap-hide-ui #linkMsg,
+    body.cap-hide-ui #embedNotice { visibility: hidden !important; }
+    body.cap-hide-ui:not(.cap-keep-guides) #guideCanvas,
+    body.cap-hide-ui:not(.cap-keep-guides) #toolCanvas { visibility: hidden !important; }
+    body.embed-mode #tabCapGroup { display: inline-flex; }
+    #tabCapGroup { display: none; align-items: center; flex-wrap: wrap; gap: 6px; }
+    #tabCapStatus { color: var(--green); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+    #tabCapStatus[hidden] { display: none !important; }
+    #tabCapVideo { position: fixed; left: -80px; top: -80px; width: 16px; height: 16px; opacity: 0; pointer-events: none; }
+    body.embed-large .viewport-wrap { padding: 0; }
+    body.embed-large .viewport { max-width: 100%; width: 100%; height: 100%; max-height: 100%; }
+    body.embed-mode.embed-has-captures details.ctrl-section[data-sec="onion"] { display: block; }
     #embedHost { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: transparent; }
     .embed-mount { position: absolute; inset: 0; visibility: hidden; background: #000; pointer-events: none; }
     .embed-mount.live { visibility: visible; }
@@ -1542,6 +1565,7 @@
   <audio id="srcAudio" preload="auto" playsinline></audio>
   <video id="videoPlay" playsinline preload="auto"></video>
   <video id="videoSeek" playsinline preload="auto" muted></video>
+  <video id="tabCapVideo" playsinline muted autoplay></video>
 
   <div id="main">
     <div class="viewport-wrap">
@@ -1652,6 +1676,13 @@
         <div class="sec-label">내보내기</div>
         <div class="sec-body">
           <div class="ctrl-cluster">
+        <span id="tabCapGroup">
+          <button type="button" id="tabCapBtn" title="지금 화면을 이미지로 저장. 처음 한 번 이 탭 공유를 허용하면 다음부터는 바로 찍혀요">현재 화면 캡처</button>
+          <button type="button" id="tabCapRangeBtn" title="고른 프레임이나 구간을 순서대로 캡처해 이미지 시퀀스로 만듭니다">선택 구간 캡처</button>
+          <button type="button" id="embedLargeBtn" title="뷰어를 크게 해서 캡처 해상도를 높입니다">크게 보기</button>
+          <label class="chk" title="캡처에 구도 가이드와 펜을 포함합니다"><input type="checkbox" id="tabCapGuides"> 가이드 포함</label>
+          <span id="tabCapStatus" hidden>캡처 연결됨 <button type="button" id="tabCapStop">끊기</button></span>
+        </span>
         <button type="button" id="printBtn" title="선택한 프레임 인쇄">인쇄</button>
         <button type="button" id="collageBtn" title="선택한 프레임 콜라주">콜라주</button>
         <button type="button" id="imgExportBtn" title="선택한 프레임을 JPG/PNG로 저장">이미지 저장</button>
@@ -1979,7 +2010,7 @@
 
   <div id="help">
     <div class="card">
-      <p>「링크로 열기」(또는 링크를 아무 데서나 Ctrl+V, 링크를 화면에 끌어다 놓기)로 영상·이미지·GIF 주소, YouTube, Vimeo를 열 수 있어요. 영상 주소는 서버가 CORS를 허용하면 모든 기능이, 막으면 보기 전용으로 열려요. YouTube·Vimeo는 보기 전용(재생·1프레임 이동·배속·구간 표시·구도 가이드·펜)이고 어니언 스킨·프레임 추출·내보내기·분석은 안 돼요. 「공유 링크」는 <code>?src=링크&amp;t=초</code> 주소를 복사해요. 「영상 불러오기」를 누르거나 영상 파일을 화면에 놓으면 됩니다. 같은 폴더에 frames/가 있으면 자동으로 열립니다. 「이미지로 영상」으로 여러 장의 이미지를 이어 붙여 영상으로 만들 수 있고, 이미지마다 유지 프레임(또는 초)과 초당 프레임을 정할 수 있습니다.</p>
+      <p>「링크로 열기」(또는 링크를 아무 데서나 Ctrl+V, 링크를 화면에 끌어다 놓기)로 영상·이미지·GIF 주소, YouTube, Vimeo를 열 수 있어요. 보기 전용에서는 「현재 화면 캡처」로 지금 화면을 이미지로 뽑을 수 있어요(처음 한 번 이 탭 공유). 영상 주소는 서버가 CORS를 허용하면 모든 기능이, 막으면 보기 전용으로 열려요. YouTube·Vimeo는 보기 전용(재생·1프레임 이동·배속·구간 표시·구도 가이드·펜)이고 어니언 스킨·프레임 추출·내보내기·분석은 안 돼요. 「공유 링크」는 <code>?src=링크&amp;t=초</code> 주소를 복사해요. 「영상 불러오기」를 누르거나 영상 파일을 화면에 놓으면 됩니다. 같은 폴더에 frames/가 있으면 자동으로 열립니다. 「이미지로 영상」으로 여러 장의 이미지를 이어 붙여 영상으로 만들 수 있고, 이미지마다 유지 프레임(또는 초)과 초당 프레임을 정할 수 있습니다.</p>
       <h2>단축키</h2>
       <dl>
         <dt>← / →</dt><dd>이전 / 다음 프레임</dd>
@@ -2597,7 +2628,11 @@
 
       async function getDrawable(n) {
         if (n < 1 || n > TOTAL) return null;
-        if (project.type === "embed") return null;
+        if (project.type === "embed") {
+          const rec = (typeof captureStore !== "undefined") ? captureStore.get(n) : null;
+          if (!rec) return null;
+          return rec.img ? whenImg(rec.img) : whenImg((function () { const im = new Image(); im.src = rec.url; return im; })());
+        }
         if (isStillProject()) return whenImg(getImage(n));
         return captureVideoFrame(n);
       }
@@ -3611,15 +3646,28 @@
         } else if (opt) opt.remove();
         if (project.type === "builtin") sel.value = "builtin";
         else if (project.type === "images") {
-          let io = sel.querySelector('option[value="images"]');
+          const key = project.id === "captured" ? "captured" : "images";
+          let io = sel.querySelector('option[value="' + key + '"]');
           if (!io) {
             io = document.createElement("option");
-            io.value = "images";
+            io.value = key;
             sel.appendChild(io);
           }
           io.textContent = project.name || "이미지 시퀀스";
-          sel.value = "images";
+          sel.value = key;
         } else if (loadedProject) sel.value = "loaded";
+        if (capturedProject && project.id !== "captured") {
+          let co = sel.querySelector('option[value="captured"]');
+          if (!co) {
+            co = document.createElement("option");
+            co.value = "captured";
+            sel.appendChild(co);
+          }
+          co.textContent = capturedProject.name;
+        } else if (!capturedProject) {
+          const co = sel.querySelector('option[value="captured"]');
+          if (co && project.id !== "captured") co.remove();
+        }
         const opts = $("fpsSel").options;
         let matched = false;
         for (let i = 0; i < opts.length; i++) {
@@ -3788,6 +3836,7 @@
           selViewOnly: false,
           frame: (hints.t && hints.t > 0) ? Math.max(1, Math.min(total, Math.floor(hints.t * fps + 1e-4) + 1)) : 1
         };
+        if (typeof capForget === "function") capForget(remote ? url : "");
         activateProject(loadedProject);
         setError("");
         return loadedProject;
@@ -6875,6 +6924,7 @@
       $("projectSel").addEventListener("change", function () {
         const v = $("projectSel").value;
         if (v === "builtin") activateProject(builtinProject);
+        else if (v === "captured" && capturedProject) activateProject(capturedProject);
         else if (v === "images" && seqState.project) activateProject(seqState.project);
         else if (loadedProject) activateProject(loadedProject);
       });
@@ -7614,7 +7664,15 @@
       }
 
       async function openExport(kind) {
-        if (embedBlock(kind === "print" ? "인쇄" : "콜라주")) return false;
+        if (project && project.type === "embed") {
+          const label = kind === "print" ? "인쇄" : "콜라주";
+          const frames = (typeof exportFrameList === "function") ? exportFrameList() : [];
+          const miss = typeof capMissingOf === "function" ? capMissingOf(frames.length ? frames : (selection || [frame])) : [];
+          if (miss.length) {
+            linkMsg("보기 전용에서는 캡처한 장만 " + label + "할 수 있어요. 「선택 구간 캡처」로 먼저 뽑아 줘.", "warn");
+            return false;
+          }
+        }
         setError("");
         showHelp(false);
         if (playing) pause();
@@ -8731,8 +8789,8 @@
       }
 
       function exportFileStem(n) {
-        const name = "frame";
-        return name + "_f" + pad(n);
+        if (typeof capFileStem === "function" && project && (project.type === "embed" || project.id === "captured")) return capFileStem(n);
+        return "frame_f" + pad(n);
       }
 
       async function canvasFromFetchedUrl(url) {
@@ -9141,7 +9199,7 @@
       function showImgExport(on) {
         const m = $("imgExportModal");
         if (!m) return;
-        if (on && embedBlock("이미지 저장")) return;
+        if (on && project && project.type === "embed") { /* 화면 캡처로 저장 */ }
         m.classList.toggle("show", !!on);
         if (on) {
           $("imgExStart").value = String(rangeFrom || 1);
@@ -9734,12 +9792,17 @@
       $("imgExGuideChk").addEventListener("change", function () { imgExportGuides = $("imgExGuideChk").checked; });
       $("imgExSaveBtn").addEventListener("click", async function () {
         const fmtBtn = document.querySelector("#imgExFmtSeg button.active");
-        const format = fmtBtn && fmtBtn.getAttribute("data-imgfmt") === "png" ? "png" : "jpg";
+        let format = fmtBtn && fmtBtn.getAttribute("data-imgfmt") === "png" ? "png" : "jpg";
         const guides = $("imgExGuideChk").checked;
         imgExportGuides = guides;
         const frames = imgExportListFromUI();
         $("imgExMsg").textContent = "준비 중…";
         $("imgExLinks").innerHTML = "";
+        if (project && project.type === "embed") {
+          format = "png";
+          const ok = await capEnsureFrames(frames, { guides: guides });
+          if (!ok) { $("imgExMsg").textContent = "캡처하지 못해 저장을 멈췄어."; return; }
+        }
         const res = await exportFrameImages({ frames: frames, format: format, guides: guides });
         if (res.ok) {
           downloadBlob(res.blob, res.filename);
@@ -12038,10 +12101,10 @@
         const why = (p && p.embedKind === "native")
           ? "링크 서버가 다른 사이트의 영상 읽기(CORS)를 막아 픽셀을 못 읽어요."
           : "브라우저가 " + embedPlatformLabel(p) + " 플레이어 화면의 픽셀을 못 읽게 막아요.";
-        return "보기 전용 모드 — 되는 것: 재생·프레임 이동·배속·구간 표시·구도 가이드·펜. 안 되는 것: 어니언 스킨·프레임 추출·내보내기·분석 (" + why + ")";
+        return "보기 전용 모드 — 되는 것: 재생·프레임 이동·배속·구간 표시·구도 가이드·펜, 「현재 화면 캡처」(처음 한 번 이 탭 공유). 안 되는 것: 픽셀을 직접 읽는 추출·분석 (" + why + ") 캡처한 장은 어니언 스킨·콜라주·인쇄·영상 만들기에 쓸 수 있어요. 해상도는 화면에 보이는 크기예요. 더 선명하게 뽑으려면 화질을 높이고 「크게 보기」를 켜 주세요.";
       }
       function embedReasonTitle(p) {
-        let t = embedReasonText(p) + "\n전부 쓰려면 받아도 되는 영상을 파일로 받아 「영상 불러오기」로 여세요.";
+        let t = embedReasonText(p) + "\n화면 캡처가 안 되면 Win+Shift+S로 화면을 찍을 수 있어요. 전부 쓰려면 받아도 되는 영상을 파일로 받아 「영상 불러오기」로 여세요.";
         if (!p || p.embedKind !== "native") t += "\n프레임 이동은 시간(1/fps) 이동이라 ±1프레임 오차가 있을 수 있고, 일시정지하면 " + embedPlatformLabel(p) + "이(가) 제목·재생 버튼을 화면에 띄울 수 있어요(플레이어 기능이라 끌 수 없어요).";
         return t;
       }
@@ -12055,21 +12118,41 @@
       function syncEmbedUi() {
         const on = !!(project && project.type === "embed");
         document.body.classList.toggle("embed-mode", on);
-        const ids = ["printBtn", "collageBtn", "imgExportBtn", "analyzeBtn", "onionBtn", "guideBBoxChk"];
-        ids.forEach(function (id) {
+        const hasCap = on && captureStore && captureStore.size > 0;
+        document.body.classList.toggle("embed-has-captures", !!hasCap);
+        const ids = ["analyzeBtn", "guideBBoxChk"];
+        if (!hasCap) ids.push("printBtn", "collageBtn", "onionBtn");
+        ["printBtn", "collageBtn", "imgExportBtn", "analyzeBtn", "onionBtn", "guideBBoxChk"].forEach(function (id) {
           const b = $(id);
           if (!b) return;
-          if (on) {
+          const block = ids.indexOf(id) >= 0;
+          if (on && block) {
             if (b.dataset.embedTitle === undefined) b.dataset.embedTitle = b.title || "";
             b.disabled = true;
-            b.title = "보기 전용 모드에서는 쓸 수 없어요 (영상 픽셀을 못 읽음)";
-          } else if (b.dataset.embedTitle !== undefined) {
+            b.title = (id === "printBtn" || id === "collageBtn" || id === "onionBtn")
+              ? "먼저 「현재 화면 캡처」나 「선택 구간 캡처」로 장을 뽑으면 쓸 수 있어요"
+              : "보기 전용 모드에서는 쓸 수 없어요 (영상 픽셀을 못 읽음)";
+          } else {
             b.disabled = false;
-            b.title = b.dataset.embedTitle;
-            delete b.dataset.embedTitle;
+            if (b.dataset.embedTitle !== undefined) {
+              b.title = b.dataset.embedTitle;
+              delete b.dataset.embedTitle;
+            }
           }
         });
         if (on) {
+          if ($("imgExportBtn") && $("imgExportBtn").dataset.embedTitle === undefined) {
+            /* keep original title plus capture hint */
+          }
+          $("imgExportBtn").title = "화면 캡처로 이미지를 저장합니다. 처음 한 번 이 탭 공유가 필요해요";
+          if (hasCap) {
+            ["printBtn", "collageBtn", "onionBtn"].forEach(function (id) {
+              const b = $(id);
+              if (!b) return;
+              b.disabled = false;
+              if (b.dataset.embedTitle !== undefined) { b.title = b.dataset.embedTitle; delete b.dataset.embedTitle; }
+            });
+          }
           if (typeof isAnalyzePanelOpen === "function" && isAnalyzePanelOpen()) hideAnalyzePanel();
           if (guideShowBBox) { guideShowBBox = false; if ($("guideBBoxChk")) $("guideBBoxChk").checked = false; redrawGuides(); }
           $("embedBadge").textContent = "보기 전용 · " + embedPlatformLabel(project);
@@ -12095,7 +12178,7 @@
         // 플레이어(iframe)가 포커스를 가져가면 단축키가 막히고 파란 포커스 선이 생겨서, 포커스를 뷰어로 돌려놓는다
         setTimeout(function () {
           const ae = document.activeElement;
-          if (ae && ae.tagName === "IFRAME" && ae.closest && ae.closest("#embedHost")) { try { ae.blur(); } catch (e) {} const vp = $("viewport"); if (vp) vp.focus({ preventScroll: true }); }
+          if (ae && ae.tagName === "IFRAME" && ae.closest && ae.closest("#embedHost")) { try { ae.blur(); } catch (e) {} }
         }, 0);
       });
 
@@ -12261,6 +12344,7 @@
           selection: null, selText: "", selViewOnly: false, frame: startFrame
         };
         if (opts.carry && opts.carry.selection) { p.selection = opts.carry.selection.slice(); p.selText = opts.carry.selText || ""; p.selViewOnly = !!opts.carry.selViewOnly; }
+        if (typeof capForget === "function") capForget(info.url);
         loadedProject = p;
         activateProject(p);
         return p;
@@ -12497,9 +12581,437 @@
         renderRecent();
       }
       bindLinkUi();
+      // ===== 화면 캡처 (보기 전용) =====
+      var tabCap = { stream: null, track: null, video: null, cropped: false, busy: false, abort: false };
+      var captureStore = new Map();
+      var capturedProject = null;
+      var capOrigTitle = "";
+      var capOrigTimes = {};
+
+      function capForget(srcKeep) {
+        if (srcKeep && tabCap.lastSrc === srcKeep && captureStore.size) return;
+        captureStore.forEach(function (rec) { if (rec && rec.url) try { URL.revokeObjectURL(rec.url); } catch (e) {} });
+        captureStore.clear();
+        capturedProject = null;
+        capOrigTimes = {};
+        capOrigTitle = "";
+        tabCap.lastSrc = srcKeep || "";
+      }
+      function capSanitize(name) {
+        return String(name || "capture")
+          .replace(/[\\/:*?"<>|]+/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 48) || "capture";
+      }
+      function capTimecodeToken(t) {
+        if (!isFinite(t) || t < 0) t = 0;
+        const h = Math.floor(t / 3600);
+        const m = Math.floor((t - h * 3600) / 60);
+        const s = t - h * 3600 - m * 60;
+        const sec = Math.floor(s);
+        const ms = Math.round((s - sec) * 1000);
+        const body = m + "m" + String(sec).padStart(2, "0") + "s" + String(ms).padStart(3, "0");
+        return h > 0 ? h + "h" + String(m).padStart(2, "0") + "m" + String(sec).padStart(2, "0") + "s" + String(ms).padStart(3, "0") : body;
+      }
+      function capFileStemFor(n, orig, t, title) {
+        return capSanitize(title || (project && project.name) || "capture") + "_f" + orig + "_" + capTimecodeToken(t);
+      }
+      function capFileStem(n) {
+        if (project && project.origFrames && project.origFrames[n]) {
+          const orig = project.origFrames[n];
+          const t = (project.origTimes && project.origTimes[n] != null) ? project.origTimes[n] : frameToTime(orig);
+          return capFileStemFor(n, orig, t, project.capTitle || project.name);
+        }
+        const t = frameToTime(n);
+        return capFileStemFor(n, n, t, capOrigTitle || (project && project.name));
+      }
+
+      function capSetUi() {
+        const on = !!(tabCap.track && tabCap.track.readyState === "live");
+        document.body.classList.toggle("tabcap-live", on);
+        const st = $("tabCapStatus");
+        if (st) st.hidden = !on;
+        const large = $("embedLargeBtn");
+        if (large) {
+          large.classList.toggle("active", document.body.classList.contains("embed-large"));
+          large.textContent = document.body.classList.contains("embed-large") ? "크게 보기 끄기" : "크게 보기";
+        }
+      }
+      function capSetChrome(hide, keepGuides) {
+        document.body.classList.toggle("cap-hide-ui", !!hide);
+        document.body.classList.toggle("cap-keep-guides", !!(hide && keepGuides));
+      }
+      function capWait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      function capRaf() {
+        return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+      }
+
+      function capDisconnect() {
+        try { if (tabCap.track) tabCap.track.stop(); } catch (e) {}
+        if (tabCap.stream) {
+          try { tabCap.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        }
+        if (tabCap.video) {
+          try { tabCap.video.srcObject = null; } catch (e) {}
+        }
+        tabCap.stream = null;
+        tabCap.track = null;
+        tabCap.cropped = false;
+        capSetUi();
+      }
+
+      async function capEnsureStream() {
+        if (tabCap.track && tabCap.track.readyState === "live" && tabCap.video && tabCap.video.readyState >= 2) return true;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          linkMsg("이 브라우저는 화면 캡처를 지원하지 않아요. Chrome이나 Edge에서 열어 주세요. Windows에서는 Win+Shift+S로 화면을 찍을 수 있어요.", "err", true);
+          return false;
+        }
+        linkMsg("이 탭을 공유하면 캡처할 수 있어요. 「이 탭 공유」를 눌러 주세요. 한 번만 허용하면 다음부터는 바로 찍혀요.", "info", true);
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getDisplayMedia({
+            video: { displaySurface: "browser", frameRate: 15 },
+            audio: false,
+            preferCurrentTab: true,
+            selfBrowserSurface: "include",
+            surfaceSwitching: "exclude",
+            systemAudio: "exclude",
+            monitorTypeSurfaces: "exclude"
+          });
+        } catch (e) {
+          const denied = e && (e.name === "NotAllowedError" || e.name === "NotFoundError" || e.name === "AbortError");
+          linkMsg(denied
+            ? "화면 공유를 취소했거나 허용되지 않았어. 다시 눌러서 「이 탭 공유」를 골라 줘. 한 장만 필요하면 Win+Shift+S로도 찍을 수 있어."
+            : ("화면 캡처를 시작하지 못했어: " + ((e && e.message) || e) + " Windows에서는 Win+Shift+S로 찍을 수 있어."),
+            "err", true);
+          return false;
+        }
+        const track = stream.getVideoTracks()[0];
+        if (!track) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} linkMsg("화면 공유 영상을 받지 못했어.", "err", true); return false; }
+        const settings = (typeof track.getSettings === "function") ? (track.getSettings() || {}) : {};
+        if (settings.displaySurface && settings.displaySurface !== "browser") {
+          linkMsg("창이나 전체 화면을 공유하면 화면이 어긋날 수 있어. 가능하면 다시 눌러 「Chrome 탭」에서 이 탭을 골라 줘.", "warn");
+        }
+        let video = $("tabCapVideo");
+        if (!video) {
+          video = document.createElement("video");
+          video.id = "tabCapVideo";
+          video.muted = true;
+          video.playsInline = true;
+          video.autoplay = true;
+          document.body.appendChild(video);
+        }
+        video.srcObject = stream;
+        try { await video.play(); } catch (e) {}
+        await new Promise(function (resolve, reject) {
+          const start = Date.now();
+          const tick = function () {
+            if (video.videoWidth > 0 && video.readyState >= 2) { resolve(); return; }
+            if (Date.now() - start > 6000) { reject(new Error("화면 공유 영상이 준비되지 않았어.")); return; }
+            setTimeout(tick, 80);
+          };
+          tick();
+        });
+        tabCap.stream = stream;
+        tabCap.track = track;
+        tabCap.video = video;
+        tabCap.cropped = false;
+        track.addEventListener("ended", function () { capDisconnect(); linkMsg("화면 공유가 끊어졌어. 다시 캡처하려면 「현재 화면 캡처」를 눌러 줘.", "warn"); });
+        capSetUi();
+        return true;
+      }
+
+      async function capApplyRegion() {
+        const el = $("viewport");
+        if (!el || !tabCap.track) { tabCap.cropped = false; return false; }
+        if (typeof CropTarget === "undefined" || typeof CropTarget.fromElement !== "function" || typeof tabCap.track.cropTo !== "function") {
+          tabCap.cropped = false;
+          return false;
+        }
+        try {
+          const v = tabCap.video;
+          const beforeW = v && v.videoWidth || 0;
+          const target = await CropTarget.fromElement(el);
+          await tabCap.track.cropTo(target);
+          await capWait(120);
+          const r = el.getBoundingClientRect();
+          const afterW = v && v.videoWidth || 0;
+          const expect = Math.round(r.width * Math.max(1, window.devicePixelRatio || 1));
+          // cropTo가 실제로 줄어들지 않으면(일부 헤드리스·권한) 수동으로 자른다
+          if (afterW > 0 && beforeW > 0 && afterW <= expect * 1.15) {
+            tabCap.cropped = true;
+            return true;
+          }
+          tabCap.cropped = false;
+          return false;
+        } catch (e) {
+          tabCap.cropped = false;
+          return false;
+        }
+      }
+
+      function capCropRect(video, el) {
+        const r = el.getBoundingClientRect();
+        const vv = window.visualViewport;
+        const cssW = (vv && vv.width) ? vv.width : window.innerWidth;
+        const cssH = (vv && vv.height) ? vv.height : window.innerHeight;
+        const scaleX = video.videoWidth / Math.max(1, cssW);
+        const scaleY = video.videoHeight / Math.max(1, cssH);
+        const left = r.left - ((vv && vv.offsetLeft) || 0);
+        const top = r.top - ((vv && vv.offsetTop) || 0);
+        let sx = Math.round(left * scaleX);
+        let sy = Math.round(top * scaleY);
+        let sw = Math.round(r.width * scaleX);
+        let sh = Math.round(r.height * scaleY);
+        if (sx < 0) { sw += sx; sx = 0; }
+        if (sy < 0) { sh += sy; sy = 0; }
+        sw = Math.min(sw, video.videoWidth - sx);
+        sh = Math.min(sh, video.videoHeight - sy);
+        return { sx: sx, sy: sy, sw: Math.max(1, sw), sh: Math.max(1, sh) };
+      }
+
+      async function capGrabCanvas() {
+        const v = tabCap.video;
+        if (!v || !v.videoWidth) throw new Error("화면 공유 영상이 아직 준비되지 않았어.");
+        if (v.requestVideoFrameCallback) {
+          await new Promise(function (res) {
+            const tm = setTimeout(res, 500);
+            v.requestVideoFrameCallback(function () { clearTimeout(tm); res(); });
+          });
+        } else {
+          await capWait(80);
+        }
+        const c = document.createElement("canvas");
+        const ctx = c.getContext("2d");
+        if (v.videoWidth < 2 || v.videoHeight < 2) throw new Error("화면 공유 영상이 아직 준비되지 않았어.");
+        const el = $("viewport");
+        const expect = capCropRect(v, el);
+        const close = tabCap.cropped && Math.abs(v.videoWidth - expect.sw) <= 8 && Math.abs(v.videoHeight - expect.sh) <= 8;
+        if (close) {
+          c.width = v.videoWidth;
+          c.height = v.videoHeight;
+          ctx.drawImage(v, 0, 0);
+        } else {
+          c.width = expect.sw;
+          c.height = expect.sh;
+          ctx.drawImage(v, expect.sx, expect.sy, expect.sw, expect.sh, 0, 0, expect.sw, expect.sh);
+        }
+        if (c.width < 2 || c.height < 2) throw new Error("캡처 영역이 너무 작아.");
+        return c;
+      }
+
+      async function capFlushSeek(n) {
+        const a = embedState.adapter;
+        if (!a || !project || project.type !== "embed") return;
+        const t = frameToTime(n);
+        if (embedState.seekTimer) { clearTimeout(embedState.seekTimer); embedState.seekTimer = 0; }
+        embedState.pendingSeek = null;
+        a.seek(t + 0.5 / Math.max(1, FPS));
+        a.pause();
+        const target = t + 0.5 / Math.max(1, FPS);
+        for (let i = 0; i < 35; i++) {
+          await capWait(70);
+          const now = a.getTime();
+          const st = a.state();
+          if (Math.abs(now - target) < Math.max(0.05, 0.8 / FPS) && st !== 1) return;
+        }
+      }
+
+      async function capOneFrame(n, opts) {
+        opts = opts || {};
+        if (playing) pause();
+        else if (embedState.adapter) embedState.adapter.pause();
+        await capFlushSeek(n);
+        if (n !== frame) setFrame(n, { fromAudio: true, silent: true });
+        capSetChrome(true, !!(opts.guides || ($("tabCapGuides") && $("tabCapGuides").checked)));
+        await capRaf();
+        await capWait(200);
+        await capApplyRegion();
+        const canvas = await capGrabCanvas();
+        capSetChrome(false, false);
+        const blob = await new Promise(function (res) { canvas.toBlob(res, "image/png"); });
+        if (!blob) throw new Error("이미지를 만들지 못했어.");
+        const prev = captureStore.get(n);
+        if (prev && prev.url) { try { URL.revokeObjectURL(prev.url); } catch (e) {} }
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.src = url;
+        await whenImg(img);
+        captureStore.set(n, { url: url, blob: blob, w: canvas.width, h: canvas.height, img: img, t: frameToTime(n) });
+        capOrigTimes[n] = frameToTime(n);
+        return captureStore.get(n);
+      }
+
+      function capAddToSelection(n) {
+        const arr = selection ? selection.slice() : [];
+        if (arr.indexOf(n) < 0) arr.push(n);
+        arr.sort(function (a, b) { return a - b; });
+        commitSelection(arr, { rewrite: document.activeElement !== selInput });
+      }
+
+      function refreshCapturedImageProject() {
+        const frames = [];
+        captureStore.forEach(function (_v, k) { frames.push(k); });
+        frames.sort(function (a, b) { return a - b; });
+        if (!frames.length) { capturedProject = null; return; }
+        const urls = {};
+        const origFrames = {};
+        const origTimes = {};
+        frames.forEach(function (n, i) {
+          const rec = captureStore.get(n);
+          urls[i + 1] = rec.url;
+          origFrames[i + 1] = n;
+          origTimes[i + 1] = rec.t;
+        });
+        capturedProject = {
+          id: "captured",
+          type: "images",
+          name: "캡처한 프레임 (" + frames.length + "장)",
+          title: "",
+          capTitle: capOrigTitle || (loadedProject && loadedProject.name) || "",
+          total: frames.length,
+          fps: FPS,
+          duration: frames.length / Math.max(0.1, FPS),
+          frameUrls: urls,
+          origFrames: origFrames,
+          origTimes: origTimes,
+          srcLink: (loadedProject && loadedProject.srcLink) || (loadedProject && loadedProject.remote) || "",
+          selection: null,
+          selText: "",
+          selViewOnly: false,
+          hasAudio: false,
+          frame: 1
+        };
+        if (typeof updateProjectChrome === "function") updateProjectChrome();
+      }
+
+      async function capCurrent(opts) {
+        opts = opts || {};
+        if (!project || project.type !== "embed") {
+          linkMsg("보기 전용으로 연 영상에서만 화면 캡처를 써. 파일로 연 영상은 「이미지 저장」을 쓰면 돼.", "warn");
+          return null;
+        }
+        if (tabCap.busy) { linkMsg("아직 이전 캡처가 끝나지 않았어.", "warn"); return null; }
+        tabCap.busy = true;
+        capOrigTitle = project.name || capOrigTitle;
+        try {
+          if (!(await capEnsureStream())) return null;
+          const rec = await capOneFrame(frame, opts);
+          capAddToSelection(frame);
+          refreshCapturedImageProject();
+          if (!opts.silent) {
+            if (opts.download !== false) downloadBlob(rec.blob, capFileStem(frame) + ".png");
+            linkMsg("프레임 " + frame + "을 캡처했어 (" + rec.w + "×" + rec.h + "). 썸네일에 들어갔고, 콜라주·인쇄·이미지 저장에 쓸 수 있어. 해상도는 지금 화면에 보이는 크기야.", "ok");
+          }
+          return rec;
+        } catch (e) {
+          capSetChrome(false, false);
+          linkMsg("캡처에 실패했어: " + ((e && e.message) || e) + " 안 되면 Win+Shift+S로 화면을 찍을 수 있어.", "err", true);
+          return null;
+        } finally {
+          tabCap.busy = false;
+        }
+      }
+
+      function capRangeList() {
+        if (selection && selection.length) return selection.slice();
+        if (rangeFrom != null) {
+          const a = Math.min(rangeFrom, frame), b = Math.max(rangeFrom, frame);
+          const out = [];
+          for (let n = a; n <= b; n++) out.push(n);
+          return out;
+        }
+        return null;
+      }
+
+      async function capRange(opts) {
+        opts = opts || {};
+        if (!project || project.type !== "embed") {
+          linkMsg("보기 전용으로 연 영상에서만 화면 캡처를 써.", "warn");
+          return null;
+        }
+        const list = opts.frames && opts.frames.length ? opts.frames.slice() : capRangeList();
+        if (!list || !list.length) {
+          linkMsg("먼저 프레임을 고르거나 「여기부터」「여기까지」로 구간을 정해 줘.", "warn");
+          return null;
+        }
+        if (list.length > MAX_EXPORT_FRAMES) {
+          linkMsg("한 번에 최대 " + MAX_EXPORT_FRAMES + "장까지 캡처할 수 있어. 선택을 줄여 줘.", "warn");
+          return null;
+        }
+        if (tabCap.busy) { linkMsg("아직 이전 캡처가 끝나지 않았어.", "warn"); return null; }
+        tabCap.busy = true;
+        tabCap.abort = false;
+        capOrigTitle = project.name || capOrigTitle;
+        try {
+          if (!(await capEnsureStream())) return null;
+          if (playing) pause();
+          let ok = 0;
+          for (let i = 0; i < list.length; i++) {
+            if (tabCap.abort) break;
+            linkMsg("화면 캡처 중… " + (i + 1) + " / " + list.length, "info", true);
+            await capOneFrame(list[i], opts);
+            ok++;
+          }
+          if (ok) {
+            commitSelection(list.filter(function (n) { return captureStore.has(n); }), { rewrite: true });
+            refreshCapturedImageProject();
+          }
+          if (tabCap.abort) linkMsg("캡처를 멈췄어. " + ok + "장 저장됐어.", "warn");
+          else linkMsg(ok + "장을 캡처했어. 썸네일에서 볼 수 있고, 어니언 스킨·콜라주·인쇄·이미지 저장·영상 만들기를 쓸 수 있어. 프로젝트 목록의 「캡처한 프레임」으로 시퀀스만 따로 볼 수도 있어. 해상도는 화면에 보이는 크기야.", "ok");
+          return ok;
+        } catch (e) {
+          capSetChrome(false, false);
+          linkMsg("구간 캡처에 실패했어: " + ((e && e.message) || e), "err", true);
+          return null;
+        } finally {
+          tabCap.busy = false;
+          capSetChrome(false, false);
+        }
+      }
+
+      function capMissingOf(frames) {
+        const miss = [];
+        for (let i = 0; i < frames.length; i++) if (!captureStore.has(frames[i])) miss.push(frames[i]);
+        return miss;
+      }
+
+      async function capEnsureFrames(frames, opts) {
+        const miss = capMissingOf(frames);
+        if (!miss.length) return true;
+        const n = await capRange({ frames: miss, guides: opts && opts.guides });
+        return !!(n && capMissingOf(frames).length === 0);
+      }
+
+      function capDrawable(n) {
+        const rec = captureStore.get(n);
+        return rec ? (rec.img || rec.url) : null;
+      }
+
+      function bindTabCapUi() {
+        if ($("tabCapBtn")) $("tabCapBtn").addEventListener("click", function () { capCurrent({ download: true }); });
+        if ($("tabCapRangeBtn")) $("tabCapRangeBtn").addEventListener("click", function () { capRange({}); });
+        if ($("tabCapStop")) $("tabCapStop").addEventListener("click", function () { capDisconnect(); });
+        if ($("embedLargeBtn")) $("embedLargeBtn").addEventListener("click", function () {
+          document.body.classList.toggle("embed-large");
+          capSetUi();
+          try { sizeGuideCanvas(); } catch (e) {}
+        });
+        capSetUi();
+      }
+      bindTabCapUi();
+
+
       Object.assign(window.__flipbook, {
         openLink: openLink,
         parseLink: parseMediaLink,
+        capCurrent: function () { return capCurrent({ download: false }); },
+        capRange: capRange,
+        capEnsureStream: capEnsureStream,
+        capConnected: function () { return !!(tabCap.track && tabCap.track.readyState === "live"); },
+        capCount: function () { return captureStore.size; },
+        capHas: function (n) { return captureStore.has(n); },
         shareUrl: projectShareUrl,
         embedInfo: function () { const a = embedState.adapter; return a ? { kind: a.kind, duration: a.duration, time: a.getTime(), state: a.state() } : null; }
       });
