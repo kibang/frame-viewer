@@ -3793,6 +3793,7 @@
 
       async function loadVideoSource(url, fileName, hints, remote) {
         hints = hints || {};
+        if (typeof hideDropOverlay === "function") hideDropOverlay();
         setError("");
         pause();
         if (remote) { videoPlay.crossOrigin = "anonymous"; videoSeek.crossOrigin = "anonymous"; }
@@ -7062,23 +7063,59 @@
         if (e.target.id === "help") showHelp(false);
       });
 
-      ["dragenter", "dragover"].forEach(function (ev) {
-        document.addEventListener(ev, function (e) {
-          if (![...e.dataTransfer.items].some(function (i) { return i.kind === "file" || (i.kind === "string" && i.type === "text/uri-list"); })) return;
-          e.preventDefault();
-          document.body.classList.add("dragover");
-        });
+      let pageInternalDrag = false;
+      let dropOverlayDepth = 0;
+      function isExternalFileOrUrlDrag(e) {
+        if (pageInternalDrag) return false;
+        const dt = e.dataTransfer;
+        if (!dt) return false;
+        const items = dt.items;
+        if (items && items.length) {
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            if (it.kind === "file") return true;
+            if (it.kind === "string" && it.type === "text/uri-list") return true;
+          }
+          return false;
+        }
+        const types = dt.types ? Array.prototype.slice.call(dt.types) : [];
+        return types.indexOf("Files") >= 0 || types.indexOf("text/uri-list") >= 0;
+      }
+      function hideDropOverlay() {
+        dropOverlayDepth = 0;
+        document.body.classList.remove("dragover");
+      }
+      function showDropOverlay() {
+        document.body.classList.add("dragover");
+      }
+      document.addEventListener("dragstart", function () { pageInternalDrag = true; }, true);
+      document.addEventListener("dragend", function () { pageInternalDrag = false; hideDropOverlay(); }, true);
+      document.addEventListener("dragenter", function (e) {
+        if (!isExternalFileOrUrlDrag(e)) return;
+        e.preventDefault();
+        dropOverlayDepth++;
+        showDropOverlay();
       });
-      ["dragleave", "drop"].forEach(function (ev) {
-        document.addEventListener(ev, function (e) {
-          if (ev === "drop") e.preventDefault();
-          if (ev === "dragleave" && e.target !== document.documentElement && e.target !== document.body) return;
-          document.body.classList.remove("dragover");
-        });
+      document.addEventListener("dragover", function (e) {
+        if (!isExternalFileOrUrlDrag(e)) return;
+        e.preventDefault();
+        try { e.dataTransfer.dropEffect = "copy"; } catch (err) {}
+        showDropOverlay();
+      });
+      document.addEventListener("dragleave", function (e) {
+        if (!document.body.classList.contains("dragover")) return;
+        dropOverlayDepth = Math.max(0, dropOverlayDepth - 1);
+        const rt = e.relatedTarget;
+        if (dropOverlayDepth === 0 || !rt || (rt.nodeType === 1 && !document.documentElement.contains(rt))) hideDropOverlay();
+      });
+      window.addEventListener("blur", hideDropOverlay);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideDropOverlay(); });
+      document.addEventListener("mousemove", function (e) {
+        if (document.body.classList.contains("dragover") && e.buttons === 0) hideDropOverlay();
       });
       document.addEventListener("drop", function (e) {
         e.preventDefault();
-        document.body.classList.remove("dragover");
+        hideDropOverlay();
         if ($("seqModal") && $("seqModal").classList.contains("show")) return;
         const list = e.dataTransfer && e.dataTransfer.files;
         if (!list || !list.length) {
@@ -12515,6 +12552,7 @@
 
       async function openLink(raw, opts) {
         opts = opts || {};
+        if (typeof hideDropOverlay === "function") hideDropOverlay();
         const parts = String(raw || "").trim().split(/\s+/).filter(Boolean);
         if (!parts.length) { linkMsg("링크를 붙여 넣어 줘.", "warn"); return false; }
         const infos = parts.map(parseMediaLink);
@@ -13050,6 +13088,8 @@
         customGuides: function () { return customGuides; },
         sanitizeGuides: function () { return typeof sanitizeCustomGuides==="function" ? sanitizeCustomGuides() : customGuides.length; },
         capHas: function (n) { return captureStore.has(n); },
+        hideDropOverlay: hideDropOverlay,
+        isDropOverlayVisible: function () { return document.body.classList.contains("dragover"); },
         shareUrl: projectShareUrl,
         embedInfo: function () { const a = embedState.adapter; return a ? { kind: a.kind, duration: a.duration, time: a.getTime(), state: a.state() } : null; }
       });
